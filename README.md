@@ -30,10 +30,9 @@
 
 需要安装：.NET 8.0.2 SDK、.NET 9.0.100-rc.2 SDK、VS2022（最新版）
 
-* 启动：打开src/Admin.NET.sln解决方案，直接运行即可启动（数据库默认SQLite）
-* 访问：Admin.NET.Web.Hybrid 的appsettings中配置ExecuteMode。默认ServerWasm，即使用Server预加载wasm
-* API：`https://localhost:9000`
-* APP：Admin.NET.Web.Hybrid中配置端口，默认https://localhost:7275/ （默认为Server模式）
+* 启动：打开src/Yi.Abp.sln解决方案，需要同时启动 Yi.Abp.WebApi(net8)、Yi.Abp.WebApp(net9) 直接运行即可启动（数据库默认SQLite）
+* API：`http://localhost:19001`
+* APP：`http://localhost:5260` （默认为Server模式）
 * 注意：前后端分离模式，必须同时启动Admin.NET.Web.Entry(api)、Admin.NET.Web.Hybrid(app host) 2个项目
 <table>
     <tr>
@@ -43,33 +42,14 @@
 
 ### 🏀 分层说明
 ```
-├─Admin.NET.Application             ->业务应用层，在此写您具体业务代码
-├─Admin.NET.Const                   ->系统静态变量定义，包括前后端共用的 枚举，辅助方法等（从原Admin.NET.Application分离出来）
-├─Admin.NET.Dto                     ->前后端共用的DTO（从原Admin.NET.Application分离出来）
-├─Admin.NET.Core                    ->框架核心层
-├─Admin.NET.Database.Migrations     ->架构维护层，主要存放迁移中间文件
-├─Admin.NET.EntityFramework.Core    ->EF Core配置层，主要配置数据库及相关
-├─App
-├─├─Admin.NET.Web.Core              ->Webapi核心层，主要是服务注册及鉴权
-├─├─Admin.NET.Web.Entry             ->Webapi入口层/启动层，可任意更换
-├─├─Admin.NET.Web.Wasm              ->wasm客户端
-├─├─Admin.NET.Web.Hybrid            ->host客户端（同时支撑wasm、server）
-├─├─Admin.NET.Web.Monitor           ->OpenTelemetry的简单expoter实现，试验，后期会重构
-├─├─Admin.NET.Web.Shared            ->Web业务层，Server/Wasm共用
-├─├─├─Auth                          ->基于Token的验证实现封装
+├─02.src
+├─├─Yi.Abp.WebApi           -> 后端api
+├─├─Yi.Abp.WebApp           -> 前端app
+├─├─Yi.Abp.WebApp.Client            ->shared
 ├─├─├─Components                    ->自定义组件封装
-├─├─├─Misc                          ->杂项工具类
-├─├─├─Pages                         ->业务页面
-├─├─├─Locales                       ->多语言
-├─├─├─Service                       ->业务服务
-├─├─├─├─HttpApi                     ->基于WebApiClientCore的client定义
-├─├─├─├─Interface                         ->业务服务接口定义
-├─├─├─├─System                      ->业务服务实现
-├─├─├─Shared                        ->母版页和通用组件
-├─├─├─├─Global                      ->通用组件（登录、登出、token、init等）
 ├─├─├─wwwroot                       ->样式及资源
 ├─Blazor
-├─├─Enjoy.blazor                    ->自定义封装组件库，基于BootstrapBlazor组件库标准，后期会重构
+├─├─Enjoy.blazor                    ->自定义封装组件库，基于Masa.Blazor 组件
 ├─├─Enjoy.Blazor.SourceGenerator    ->自定义代码生成器
 
 注：
