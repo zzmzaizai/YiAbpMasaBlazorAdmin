@@ -80,12 +80,8 @@
 
 ### 📖 帮助文档
 
-👉后台文档：
-* Furion后台框架文档 [https://dotnetchina.gitee.io/furion/docs/source](https://dotnetchina.gitee.io/furion/docs/source)
-
 👉前端文档：
 * 前端MASA.Blazor组件库文档 [https://www.masastack.com/blazor](https://www.masastack.com/blazor)
-* 前端BootstrapBlazor组件库文档 [https://www.blazor.zone/introduction](https://www.blazor.zone/introduction)
 * [Blazor官方文档](https://docs.microsoft.com/zh-cn/aspnet/core/blazor/?WT.mc_id=DT-MVP-5004174)
 * [使用Blazor WebAssembly和Visual Studio Code生成Web应用](https://docs.microsoft.com/zh-cn/learn/modules/build-blazor-webassembly-visual-studio-code/?WT.mc_id=DT-MVP-5004174)
 * [什么是Blazor ](https://docs.microsoft.com/zh-cn/learn/modules/build-blazor-webassembly-visual-studio-code/2-understand-blazor-webassembly?WT.mc_id=DT-MVP-5004174)
@@ -112,49 +108,28 @@
 
 ### 🍖 详细功能
 
-*  功能复刻Admin.NET，具体请参考：  [https://gitee.com/zuohuaijun/Admin.NET](https://gitee.com/zuohuaijun/Admin.NET)
-1. 主控面板、控制台页面，可进行工作台，分析页，统计等功能的展示。
-2. 用户管理、对企业用户和系统管理员用户的维护，可绑定用户职务，机构，角色，数据权限等。
-3. 应用管理、通过应用来控制不同维度的菜单展示。
-4. 机构管理、公司组织架构维护，支持多层级结构的树形结构。
-5. 职位管理、用户职务管理，职务可作为用户的一个标签，职务目前没有和权限等其他功能挂钩。
-6. 菜单管理、菜单目录，菜单，和按钮的维护是权限控制的基本单位。
-7. 角色管理、角色绑定菜单后，可限制相关角色的人员登录系统的功能范围。角色也可以绑定数据授权范围。
-8. 字典管理、系统内各种枚举类型的维护。
-9. 访问日志、用户的登录和退出日志的查看和管理。
-10. 操作日志、用户的操作业务的日志的查看和管理。
-11. 服务监控、服务器的运行状态，CPU、内存、网络等信息数据的查看。
-12. 在线用户、当前系统在线用户的查看。
-13. 公告管理、系统的公告的管理。
-14. 文件管理、文件的上传下载查看等操作，文件可使用本地存储，阿里云oss，腾讯cos接入，支持拓展。
-15. 定时任务、定时任务的维护，通过cron表达式控制任务的执行频率。
-16. 系统配置、系统运行的参数的维护，参数的配置与系统运行机制息息相关。
+*  功能复刻Yi.Admin，具体请参考：  [https://gitee.com/ccnetcore/Yi](https://gitee.com/ccnetcore/Yi)
+1. 完善中。
 
 ### ⚡ 近期计划
 
-- [x] Admin.NET Vue2版本 基础框架功能复刻（80%）
-- [ ] 实现暗黑模式主题
+- [x] Yi.Admin.RBAC 前端功能实现
 - [ ] 国际化与本地化
 - [ ] 框架重构，完善测试及文档
-- [ ] 实现Blazor版代码生成器
-- [ ] 实现Blazor版表单设计器
-- [ ] 重写集成CAS服务端
-- [ ] 集成工作流
+- [ ] 集成 SimpleIdServer
+- [ ] 集成 CCFlow
 
 ### 🥦 补充说明
-* 基于.NET 6平台 Furion 开发框架与Blazor相结合，实时跟随基架升级而升级！
-* 基于 Admin.NET(EFCore版本) 
+* 基于.NET 8平台 Abp.vNext 开发框架与Blazor相结合，实时跟随基架升级而升级！
+* 基于 Yi框架(SqlSugar版本) 
 * 基于 MASAStack 的企业级组件库MASA.Blazor
-* 使用集高性能高可扩展性于一体的声明式http客户端库WebApiClientCore
+* 基于 ABP Framework，实现模块化开发
 * 持续集百家所长，完善与丰富本框架基础设施，为.NET生态增加一种选择！
 
 ### 💐 特别鸣谢
-- 👉 Furion：  [https://dotnetchina.gitee.io/furion](https://dotnetchina.gitee.io/furion)
-- 👉 Admin.NET：  [https://gitee.com/zuohuaijun/Admin.NET](https://gitee.com/zuohuaijun/Admin.NET)
+- 👉 Abp.vNext：  [https://abp.io/docs/latest/](https://abp.io/docs/latest/)
+- 👉 Yi.Admin：  [https://gitee.com/ccnetcore/Yi](https://gitee.com/ccnetcore/Yi)
 - 👉 MASA.Blazor：  [https://www.masastack.com/blazor]
-- 👉 BootstrapBlazor：  [https://gitee.com/LongbowEnterprise/BootstrapBlazor](https://gitee.com/LongbowEnterprise/BootstrapBlazor)
-- 👉 WebApiClient：  [https://github.com/dotnetcore/WebApiClient](https://github.com/dotnetcore/WebApiClient)
-- 👉 xiaonuo：[https://gitee.com/xiaonuobase/snowy](https://gitee.com/xiaonuobase/snowy)
-
+- 👉 SimpleIdServer：  [https://simpleidserver.com/]
 
 如果对您有帮助，您可以点 "Star" 支持一下，这样才有持续下去的动力，谢谢！！！
