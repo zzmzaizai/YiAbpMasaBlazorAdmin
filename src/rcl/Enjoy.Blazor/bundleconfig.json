@@ -1,0 +1,18 @@
+[
+    //{
+    //    "outputFileName": "wwwroot/css/enjoy-blazor.min.css",
+    //    "inputFiles": [
+    //        "Components/**/*.css"
+    //    ]
+    //},
+    //{
+    //    "outputFileName": "wwwroot/module/EDataGrid.esm.min.js",
+    //    "inputFiles": [
+    //        "Components/DataGrid/EDataGrid.razor.js"
+    //    ],
+    //    "minify": {
+    //        "enabled": false,
+    //        "renameLocals": false
+    //    }
+    //}
+]

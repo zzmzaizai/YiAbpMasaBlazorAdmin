@@ -1,0 +1,226 @@
+﻿<MMenu @bind-Value="@_visible" MaxWidth="320" NudgeLeft="146" CloseOnContentClick="false" OffsetY>
+    <ActivatorContent>
+        <MButton Small OnClickStopPropagation Icon @attributes="@context.Attrs" Disabled="@_visible" OnClick="HandleOnMenu">
+            <MIcon Small>mdi-filter</MIcon>
+        </MButton>
+    </ActivatorContent>
+    <ChildContent>
+        @if (Column.GetFilterTemplate() is not null)
+        {
+            @Column.GetFilterTemplate()!(Column)
+        }
+        else
+        {
+            <MCard>
+                <MCardTitle>@Column.GetTitle()</MCardTitle>
+                <MCardText>
+                    <MRow Dense Class="ma-0">
+                        <MCol Cols="12">
+                             <MSelect TValue="ComparisonOperator" 
+                                      TItemValue="ComparisonOperator" 
+                                      TItem="SelectItem<ComparisonOperator>"
+                                      @bind-Value="@Filter1.Comparison"
+                                      Items="@Column.GetComparisons(DataGrid.I18nT)"
+                                      ItemValue="x => x.Value" 
+                                      ItemText="x => x.Name"
+                                      HideDetails="true" 
+                                      Outlined
+                                      Dense
+                                      Locale="@Column.GetCultureInfo().Name" />
+                        </MCol>
+                        <MCol Cols="12">
+                            @if (Column.IsDateRelated)
+                            {
+                                <PDateDigitalClockPicker TValue="DateTime?"
+                                                 Value="Filter1.GetValue<DateTime?>()"
+                                                 ValueChanged="@Filter1.SetValue"
+                                                 Disabled="@Filter1.IsNoNeedToSetValue()"
+                                                 TimeFormat="TimeFormat.AmPm"
+                                                 ViewType="DateTimePickerViewType.Desktop"
+                                                 MultiSection
+                                                 UseSeconds 
+                                                 Locale="@Column.GetCultureInfo().Name" />
+                            }
+                            else if (Column.IsBool || Column.IsEnum)
+                            {
+                                <MSelect TItem="SelectItem<string>" 
+                                         TValue="string" 
+                                         TItemValue="string"
+                                         Value="Filter1.GetValue<string?>()"
+                                         ValueChanged="Filter1.SetValue"
+                                         Items="@Column.GetBoolOrEnumPropertyItems(DataGrid.I18nT)"
+                                         ItemValue="x => x.Value" 
+                                         ItemText="x => x.Name"
+                                         HideDetails="true" 
+                                         Clearable 
+                                         Outlined
+                                         Dense
+                                         Locale="@Column.GetCultureInfo().Name" />
+                            }
+                            else if (Column.IsNumeric)
+                            {
+                                <MTextField TValue="double?"
+                                            Filled="@Filter1.IsNoNeedToSetValue()"
+                                            Disabled="@Filter1.IsNoNeedToSetValue()"
+                                            Value="Filter1.GetValue<double?>()" 
+                                            ValueChanged="Filter1.SetValue"
+                                            HideDetails="true" 
+                                            Type="number" 
+                                            Clearable 
+                                            Outlined
+                                            Dense
+                                            Locale="@Column.GetCultureInfo().Name" />
+                            }
+                            else
+                            {
+                                <MTextField TValue="string"
+                                            Filled="@Filter1.IsNoNeedToSetValue()"
+                                            Disabled="@Filter1.IsNoNeedToSetValue()"
+                                            Value="Filter1.GetValue<string?>()" ValueChanged="Filter1.SetValue"
+                                            HideDetails="true" 
+                                            Clearable 
+                                            Outlined
+                                            Dense
+                                            Locale="@Column.GetCultureInfo().Name" />
+                            }
+                        </MCol>
+                        <MCol Cols="12">
+                            <MSelect TItem="SelectItem<LogicalOperator>" 
+                                     TValue="LogicalOperator" 
+                                     TItemValue="LogicalOperator"
+                                     Value="Column.GetLogical()" 
+                                     ValueChanged="Column.SetLogical"
+                                     Items="GetLogicals()" 
+                                     ItemText="x =>x.Name" 
+                                     ItemValue="x => x.Value"
+                                     Style="width:100px;"
+                                     HideDetails="true" 
+                                     Outlined 
+                                     Dense
+                                     Locale="@Column.GetCultureInfo().Name" />
+                        </MCol>
+                        <MCol Cols="12">
+                             <MSelect TValue="ComparisonOperator" 
+                                      TItem="SelectItem<ComparisonOperator>" 
+                                      TItemValue="ComparisonOperator"
+                                      @bind-Value="@Filter2.Comparison"
+                                      Items="@Column.GetComparisons(DataGrid.I18nT)"
+                                      ItemValue="x =>x.Value" 
+                                      ItemText="x => x.Name"
+                                      HideDetails="true" 
+                                      Outlined
+                                      Dense
+                                      Locale="@Column.GetCultureInfo().Name" />
+                        </MCol>
+                        <MCol Cols="12">
+                            @if (Column.IsDateRelated)
+                            {
+                                <PDateDigitalClockPicker TValue="DateTime?"
+                                                 Disabled="Filter2.IsNoNeedToSetValue()"
+                                                 Value="Filter2.GetValue<DateTime?>()"
+                                                 ValueChanged="Filter2.SetValue"
+                                                 TimeFormat="TimeFormat.AmPm"
+                                                 ViewType="DateTimePickerViewType.Desktop"
+                                                 MultiSection
+                                                 UseSeconds
+                                                 Locale="@Column.GetCultureInfo().Name" />
+                            }
+                            else if (Column.IsBool || Column.IsEnum)
+                            {
+                                <MSelect TItem="SelectItem<string>" 
+                                         TValue="string" 
+                                         TItemValue="string"
+                                         Value="Filter2.GetValue<string?>()"
+                                         ValueChanged="Filter2.SetValue"
+                                         Items="@Column.GetBoolOrEnumPropertyItems(DataGrid.I18nT)"
+                                         ItemValue="x => x.Value" 
+                                         ItemText="x => x.Name"
+                                         HideDetails="true" 
+                                         Clearable 
+                                         Outlined
+                                         Dense
+                                         Locale="@Column.GetCultureInfo().Name" />
+                            }
+                            else if (Column.IsEnum)
+                            {
+                                <MTextField TValue="double?"
+                                            Filled="@Filter2.IsNoNeedToSetValue()"
+                                            Disabled="@Filter2.IsNoNeedToSetValue()"
+                                            Value="Filter2.GetValue<double?>()" 
+                                            ValueChanged="Filter2.SetValue"
+                                            HideDetails="true" 
+                                            Type="number" 
+                                            Clearable 
+                                            Outlined
+                                            Dense
+                                            Locale="@Column.GetCultureInfo().Name" />
+                            }
+                            else
+                            {
+                                <MTextField TValue="string"
+                                            Filled="@Filter2.IsNoNeedToSetValue()"
+                                            Disabled="@Filter2.IsNoNeedToSetValue()"
+                                            Value="Filter2.GetValue<string?>()" 
+                                            ValueChanged="Filter2.SetValue"
+                                            HideDetails="true" 
+                                            Clearable 
+                                            Outlined
+                                            Dense
+                                            Locale="@Column.GetCultureInfo().Name" />
+                            }
+                        </MCol>
+                    </MRow>
+                </MCardText>
+                <MCardActions Class="px-5">
+                    <MButton Color="error" OnClickStopPropagation OnClick="@HandleOnClear">@DataGrid.I18nT(EnjoyI18nKey.DataGrid_Filter_ClearText)</MButton>
+                    <MSpacer />
+                    <MButton Color="primary" OnClickStopPropagation OnClick="@HandleOnFilter">@DataGrid.I18nT(EnjoyI18nKey.DataGrid_Filter_ApplyText)</MButton>
+                </MCardActions>
+            </MCard>
+        }
+    </ChildContent>
+</MMenu>
+
+@code {
+    private bool _visible;
+
+    [Parameter]
+    [NotNull]
+    public IDataGrid? DataGrid { get; set; }
+
+    [Parameter]
+    [NotNull]
+    public IDataGridColumn? Column { get; set; }
+
+    private DataGridFilterCondition Filter1 => Column.HeadFilter1;
+
+    private DataGridFilterCondition Filter2 => Column.HeadFilter2;
+
+    private void HandleOnMenu() => _visible = !_visible;
+
+    private Task HandleOnFilter()
+    {
+        if (_visible)
+        {
+            _visible = false;
+        }
+
+        return Column.ApplyFilterAsync(false);
+    }
+
+    private Task HandleOnClear()
+    {
+        if (_visible)
+        {
+            _visible = false;
+        }
+
+        return Column.ApplyFilterAsync(true);
+    }
+
+    private IList<SelectItem<LogicalOperator>> GetLogicals() => new List<SelectItem<LogicalOperator>>
+    {
+        new(DataGrid.I18nT(EnjoyI18nKey.LogicalOperator_OrText), LogicalOperator.Or),
+        new(DataGrid.I18nT(EnjoyI18nKey.LogicalOperator_AndText), LogicalOperator.And),
+    };   
+}

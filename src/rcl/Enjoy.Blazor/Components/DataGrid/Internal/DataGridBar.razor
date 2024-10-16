@@ -1,0 +1,163 @@
+﻿@typeparam TItem where TItem : class, new()
+@using System.ComponentModel
+
+@if (!DataGrid.HideTopbar || DataGrid.Groupable)
+{
+    <div class="e-dg__topbar">
+        @if (!DataGrid.HideTopbar)
+        {
+            <div class="m-presets-page-header border-bottom pa-2">
+                <div class="m-presets-page-header--h mb-2">
+                    <MButton Icon>
+                        <MIcon>mdi-apps</MIcon>
+                    </MButton>
+
+                    @if (!string.IsNullOrEmpty(DataGrid.Title))
+                    {
+                        <span class="m-presets-page-header--h-subtitle hidden-md-and-down">@DataGrid.Title</span>
+                    }
+
+                    <MDivider Vertical Class="mx-3" />
+
+                    @if (DataGrid.Actions is not null)
+                    {
+                        <div class="m-presets-page-header--h-actions overflow-hidden">
+                            <DataGridAction DataGrid="@DataGrid">@DataGrid.Actions</DataGridAction>
+                        </div>
+                    }
+
+                    <MSpacer />
+
+                    <div class="m-presets-page-header--h-actions">
+                        @if (DataGrid.KeywordsFilterable)
+                        {
+                            <DataGridKeywords DataGrid="DataGrid" />
+                        }
+
+                        @if (DataGrid.IsCardView)
+                        {
+                            <MSpeedDial Style="z-index:6;" Value Direction="bottom" Transition="slide-y-reverse-transition">
+                                <ActivatorContent Context="dial">
+                                    <MButton Icon OnClickStopPropagation @attributes="@dial.Attrs">
+                                        <MIcon>mdi-dots-vertical</MIcon>
+                                    </MButton>
+                                </ActivatorContent>
+                                <ChildContent>
+                                    @if (DataGrid.FilterTemplate is not null)
+                                    {
+                                        <MButton Fab Small Dark Color="primary" OnClickStopPropagation OnClick="HandleOnSwitchCustomFilter">
+                                            <MIcon>@(_filterExpanded ? "mdi-filter-remove-outline" : "mdi-filter-outline")</MIcon>
+                                        </MButton>
+                                    }
+
+                                    @if (DataGrid.DynamicFilterable)
+                                    {
+                                        <MButton Fab Small Dark Color="primary" OnClickStopPropagation OnClick="DataGrid.ShowDynamicFilterDialog">
+                                            <MIcon>mdi-database-search</MIcon>
+                                        </MButton>
+                                    }
+
+                                    <MButton Fab Small Dark Color="primary" OnClickStopPropagation OnClick="HandleOnRefreshAsync">
+                                        <MIcon>mdi-refresh</MIcon>
+                                    </MButton>
+
+                                    <MButton Fab Small Dark Color="primary" OnClickStopPropagation OnClick="DataGrid.ShowColumnSettingDialog">
+                                        <MIcon>mdi-table-column-remove</MIcon>
+                                    </MButton>
+                               
+                                </ChildContent>
+                            </MSpeedDial>
+                        }
+                        else
+                        {
+                            @if (DataGrid.FilterTemplate is not null)
+                            {
+                                <MButton OnClickStopPropagation Icon OnClick="HandleOnSwitchCustomFilter">
+                                    <MIcon>@(_filterExpanded ? "mdi-filter-remove-outline" : "mdi-filter-outline")</MIcon>
+                                </MButton>
+                            }
+
+                            @if (DataGrid.DynamicFilterable)
+                            {
+                                <MButton OnClickStopPropagation Icon OnClick="DataGrid.ShowDynamicFilterDialog">
+                                    <MIcon>mdi-database-search</MIcon>
+                                </MButton>
+                            }
+
+                            <MButton Icon OnClickStopPropagation OnClick="HandleOnRefreshAsync">
+                                <MIcon>mdi-refresh</MIcon>
+                            </MButton>
+
+                            <MButton Icon OnClickStopPropagation OnClick="DataGrid.ShowColumnSettingDialog">
+                                <MIcon>mdi-table-column-remove</MIcon>
+                            </MButton>
+                        }
+                    </div>
+                </div>
+
+                @if (DataGrid.FilterTemplate is not null)
+                {
+                    <SlideYTransition>
+                        <ShowTransitionElement Value="@_filterExpanded">
+                            <MDivider Class="ma-0" />
+                            @DataGrid.RenderCustomFilter
+                        </ShowTransitionElement>
+                    </SlideYTransition>
+                }
+            </div>
+        }
+
+        @if (DataGrid.Groupable)
+        {
+            <header class="m-sheet m-toolbar m-toolbar--flat flex-grow-0" style="height: 64px;" >
+                <MDivider Class="ma-0" />
+                <div class="m-toolbar__content px-0" style="height: 64px;" data-tbl-id="@DataGrid.Id" data-effect="group">
+                    <div class="m-toolbar__title" >
+                        <MButton Ripple="false" Plain XLarge>
+                            <MIcon Left>mdi-sigma</MIcon>
+                            @DataGrid.I18nT(EnjoyI18nKey.DataGrid_Topbar_GroupDragText)
+                        </MButton>
+                    </div>
+                    <MChipGroup ShowArrows="true">
+                        @foreach (var column in DataGrid.GroupingColumns)
+                        {
+                            <MChip Label Outlined Close OnCloseClick="e=> DataGrid.RemoveGroup(column)">@column.GetTitle()</MChip>
+                        }
+                    </MChipGroup>
+                </div>
+            </header>
+        }
+    </div>
+}
+
+@code {
+    private bool _filterExpanded;
+    private bool _settingVisible;
+
+    [Parameter]
+    [NotNull]
+    public EDataGrid<TItem>? DataGrid { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _filterExpanded = DataGrid.ExpandCustomFilter;
+    }
+
+    public Task RefreshStateAsync() => InvokeAsync(StateHasChanged);
+
+    private Task HandleOnRefreshAsync() => DataGrid.RefreshAsync(false);
+
+    private void HandleOnSwitchCustomFilter() => _filterExpanded = !_filterExpanded;
+
+    private void HandleOnSwitchColumnPicking() => _settingVisible = !_settingVisible;
+
+    private static string GetFrozenIcon((bool, bool) value)
+    {
+        return value switch
+        {
+            (true, false) => "mdi-format-horizontal-align-left",
+            (false, false) => "mdi-format-horizontal-align-right",
+            _ => "mdi-arrow-expand-horizontal",
+        };
+    }
+}

@@ -1,0 +1,203 @@
+@typeparam TItem 
+
+@if (Filter is DataGridFilterCondition item)
+{
+    <MRow NoGutters Style="max-width:644px!important;">
+        <MCol Cols="4" Class="pr-1">
+            <MSelect Value="@item.Column?.Id"
+                     TItem="IDataGridColumn"
+                     TValue="string" 
+                     TItemValue="string" 
+                     HideDetails="true" 
+                     Items="@DataGrid.FilterableColumns.ToArray()" 
+                     ItemText="x => x.GetTitle()" 
+                     ItemValue="x => x.Id"
+                     OnChange="@HandleOnColumnChange"
+                     Outlined
+                     Dense />
+        </MCol>
+
+        @if (item.Column is not null)
+        {
+            <MCol Cols="3" Class="pr-1">
+                <MSelect TValue="ComparisonOperator" 
+                         TItemValue="ComparisonOperator"
+                         TItem="SelectItem<ComparisonOperator>"
+                         @bind-Value="@item.Comparison"
+                         Items="@item.Column.GetComparisons(DataGrid.I18nT)"
+                         ItemText="x => x.Name" 
+                         ItemValue="x => x.Value"
+                         Outlined 
+                         Dense 
+                         HideDetails="true"
+                         Locale="@item.Column.GetCultureInfo().Name" />
+            </MCol>
+
+            <MCol Cols="4">
+                @if (item.Column.IsDateRelated)
+                {
+                    <PDateDigitalClockPicker TValue="DateTime?"
+                                     Value="item.GetValue<DateTime?>()"
+                                     ValueChanged="@item.SetValue"
+                                     Disabled="@item.IsNoNeedToSetValue()"
+                                     TimeFormat="TimeFormat.AmPm"
+                                     ViewType="DateTimePickerViewType.Desktop"
+                                     MultiSection
+                                     UseSeconds
+                                     Locale="@item.Column.GetCultureInfo().Name" />
+                }
+                else if (item.Column.IsNumeric)
+                {
+                    <MTextField TValue="double?" 
+                                Value="item.GetValue<double?>()" 
+                                ValueChanged="@item.SetValue"
+                                Filled="@item.IsNoNeedToSetValue()" 
+                                Disabled="@item.IsNoNeedToSetValue()"
+                                Clearable 
+                                Outlined 
+                                Dense 
+                                HideDetails="true"
+                                Type="number"
+                                Locale="@item.Column.GetCultureInfo().Name" />
+                }
+                else if (item.Column.IsBool || item.Column.IsEnum)
+                {
+                    <MSelect TItem="SelectItem<string>" 
+                             TValue="string" 
+                             TItemValue="string" 
+                             Value="item.GetValue<string?>()"
+                             ValueChanged="item.SetValue"
+                             Items="item.Column.GetBoolOrEnumPropertyItems(DataGrid.I18nT)"
+                             Filled="@item.IsNoNeedToSetValue()" 
+                             Disabled="@item.IsNoNeedToSetValue()" 
+                             ItemValue="x => x.Value" 
+                             ItemText="x => x.Name" 
+                             Clearable 
+                             Outlined 
+                             Dense
+                             HideDetails="true"
+                             Locale="@item.Column.GetCultureInfo().Name" />
+                }
+                else
+                {
+                    <MTextField TValue="string" 
+                                Value="item.GetValue<string>()" 
+                                ValueChanged="@item.SetValue" 
+                                Filled="@item.IsNoNeedToSetValue()" 
+                                Disabled="@item.IsNoNeedToSetValue()" 
+                                Clearable 
+                                Outlined 
+                                Dense
+                                HideDetails="true"
+                                Locale="@item.Column.GetCultureInfo().Name" />
+                }
+            </MCol>
+
+            <MCol Cols="1">
+                <MButton OnClickStopPropagation Text Icon OnClick="@(x=> HandleOnRemove(Filter))">
+                    <MIcon>mdi-close</MIcon>
+                </MButton>
+            </MCol>
+        }
+    </MRow>
+}
+else
+{
+    <MButtonGroup Dense Value="(int)Filter.Logical" ValueChanged="@ValueChanged">
+        <MButton OnClickStopPropagation Small Value="0">@DataGrid.I18nT(EnjoyI18nKey.LogicalOperator_AndText)</MButton>
+        <MButton OnClickStopPropagation Small Value="1">@DataGrid.I18nT(EnjoyI18nKey.LogicalOperator_OrText)</MButton>
+    </MButtonGroup>
+
+    @if (Filter.Filters?.Count > 0 || Parent is not null)
+    {
+        <MButton OnClickStopPropagation Small Text Icon OnClick="@HandleOnClear">
+            <MIcon Small>mdi-close</MIcon>
+        </MButton>
+    }
+
+    <ul class="e-dgfilter-group">
+        @if (Filter.Filters?.Count > 0)
+        {
+            @foreach (var filter in Filter.Filters)
+            {
+                <li class="e-dgfilter-item e-dgfilter-group-item">
+                    <DataGridDynamicFilter @key="@filter" DataGrid="@DataGrid" Filter="@filter" Parent="@this" />
+                </li>
+            }
+        }
+
+        <li class="e-dgfilter-item e-dgfilter-group-item">
+            <MButton OnClickStopPropagation MinWidth="28" Height="28" Class="pa-0" OnClick="@HandleOnAddFilter">
+                <MIcon Small>mdi-plus</MIcon>
+            </MButton>
+            <MButton OnClickStopPropagation MinWidth="28" Height="28" Class="pa-0" OnClick="@HandleOnAddGroup">
+                <MIcon Small>mdi-playlist-plus</MIcon>
+            </MButton>
+        </li>
+    </ul>
+}
+
+
+@code {
+    [Parameter]
+    [NotNull]
+    public IDataGrid<TItem>? DataGrid { get; set; }
+
+    [Parameter]
+    [NotNull]
+    public Abstractions.FilterCondition? Filter { get; set; }
+
+    [Parameter]
+    public DataGridDynamicFilter<TItem>? Parent { get; set; }
+
+    public Task ChangStateAsync() => InvokeAsync(StateHasChanged);
+
+    void ValueChanged(StringNumber value)
+    {
+        Filter.Logical = value.IsT1 && value.AsT1 == 1 ? LogicalOperator.Or : LogicalOperator.And;
+    }
+
+    void HandleOnAddGroup()
+    {
+            Filter.Filters ??= new List<Abstractions.FilterCondition>();
+            Filter.Filters.Add(new Abstractions.FilterCondition());
+    }
+
+    void HandleOnAddFilter()
+    {
+            Filter.Filters ??= new List<Abstractions.FilterCondition>();
+            Filter.Filters.Add(new DataGridFilterCondition(DataGrid.FilterableColumns.First<IDataGridColumn>()));
+    }
+
+    void HandleOnColumnChange(string id)
+    {
+        if (Filter is DataGridFilterCondition item)
+        {
+            item.ChangeColumn(DataGrid.FilterableColumns.First(x => x.Id == id)!);
+        }
+    }
+
+    async Task HandleOnClear()
+    {
+        if (Parent is null)
+        {
+            Filter.Filters?.Clear();
+            Filter.Filters = null;
+        }
+        else
+        {
+            Parent.Filter.Filters?.Clear();
+            Parent.Filter.Filters = null;
+            await Parent.ChangStateAsync();
+        }
+    }
+
+    async Task HandleOnRemove(Abstractions.FilterCondition filter)
+    {
+        if (Parent is not null)
+        {
+            Parent.Filter.Filters?.Remove(filter);
+            await Parent.ChangStateAsync();
+        }
+    }
+}

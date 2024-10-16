@@ -1,0 +1,99 @@
+﻿@{
+    var template = Column.GetFilterTemplate();
+}
+@if (template is null)
+{
+    @if (Column.IsDateRelated)
+    {
+        <DataGridRowFilterDate DataGrid="DataGrid" Column="@Column" />
+    }
+    else if (Column.IsNumeric)
+    {
+        <DataGridRowFilterComparator DataGrid="DataGrid" Column="@Column" />
+        <MTextField TValue="double?"
+                    Value="Filter.GetValue<double?>()"
+                    OnChange="HandleOnApply"
+                    OnClearClick="HandleOnClear" 
+                    HideDetails="true"
+                    Filled="@Disabled"
+                    Disabled="@Disabled"
+                    Type="number"
+                    Clearable
+                    Outlined
+                    Dense
+                    Style="box-sizing: border-box;"
+                    Locale="@Column.GetCultureInfo().Name" />
+    }
+    else if (Column.IsEnum || Column.IsBool)
+    {
+        <MSelect TValue="string"
+                    TItem="SelectItem<string>"
+                    TItemValue="string"
+                    Value="Filter.GetValue<string?>()"
+                    OnChange="HandleOnApply"
+                    Items="@Column.GetBoolOrEnumPropertyItems(DataGrid.I18nT)"
+                    Filled="@Filter.IsNoNeedToSetValue()"
+                    Disabled="@Filter.IsNoNeedToSetValue()"
+                    ItemValue="x => x.Value"
+                    ItemText="x => x.Name"
+                    OnClearClick="HandleOnClear"
+                    Outlined
+                    Dense
+                    HideDetails="true"
+                    Clearable
+                    Style="box-sizing: border-box;"
+                    Locale="@Column.GetCultureInfo().Name" />
+    }
+    else
+    {
+        <DataGridRowFilterComparator DataGrid="DataGrid" Column="@Column" />
+        <MTextField TValue="string"
+                    Value="Filter.GetValue<string?>()"
+                    OnChange="HandleOnApply"
+                    OnClearClick="HandleOnClear"
+                    Filled="@Disabled"
+                    Disabled="@Disabled"
+                    HideDetails="true"
+                    Clearable
+                    Outlined
+                    Dense
+                    Style="box-sizing: border-box;"
+                    Locale="@Column.GetCultureInfo().Name" />
+    }
+}
+else
+{
+    @template(Column)
+}
+
+
+@code {
+    [Parameter]
+    [NotNull]
+    public IDataGrid? DataGrid { get; set; }
+
+    [Parameter]
+    [NotNull]
+    public IDataGridColumn? Column { get; set; }
+
+    private DataGridFilterCondition Filter => Column.RowFilter;
+
+    private bool Disabled => Filter.IsNoNeedToSetValue();
+
+    private async Task HandleOnApply<TValue>(TValue value)
+    {
+        if (value is not null && Filter.Comparison == ComparisonOperator.Unset)
+        {
+            Filter.Comparison = Column.GetComparisons(DataGrid.I18nT).First(x => x.Value != ComparisonOperator.Unset).Value;
+        }
+
+        Filter.SetValue<TValue>(value);
+
+        if (Filter.IsActive())
+        {
+            await Column.ApplyFilterAsync(false);
+        }
+    }
+
+    private Task HandleOnClear() => Column.ApplyFilterAsync(true);
+}

@@ -1,0 +1,9 @@
+{
+    "Arguments": "--style=compressed",
+    "ScopedCssFolders": [ "." ],
+    "Configurations": {
+        "Debug": {
+            "Arguments": "--style=expanded"
+        }
+    }
+}

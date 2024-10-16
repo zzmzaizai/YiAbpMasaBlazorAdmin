@@ -1,0 +1,59 @@
+﻿@typeparam TItem
+
+<MTextField @bind-Value="@_keywords" Style="box-sizing: border-box;" Outlined Dense HideDetails="true" OnKeyDown="HandleOnKeyDown">
+    <LabelContent>
+        <div>
+            <kbd>Enter</kbd>
+            @DataGrid.I18nT(EnjoyI18nKey.DataGrid_Operate_FilterText)
+            <kbd>ESC</kbd>
+            @DataGrid.I18nT(EnjoyI18nKey.DataGrid_Operate_ClearText)
+        </div>
+    </LabelContent>
+    <PrependInnerContent>
+        <MIcon>mdi-help-circle-outline</MIcon>
+    </PrependInnerContent>
+    <AppendContent>
+        <MButton Icon Small OnClick="HandleOnClear">
+            <MIcon Small>mdi-broom</MIcon>
+        </MButton>
+        <MButton Icon Small OnClick="HandleOnSearch">
+            <MIcon Small>mdi-magnify</MIcon>
+        </MButton>
+    </AppendContent>
+</MTextField>
+
+@code{
+    private string? _keywords;
+
+    [Parameter]
+    [NotNull]
+    public IDataGrid<TItem>? DataGrid { get; set; }
+
+    private async Task HandleOnKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Code == "NumpadEnter" || args.Code == "Enter")
+        {
+            await Task.Delay(100);
+            DataGrid.UpdateFilterKeywords(_keywords);
+            await DataGrid.RefreshAsync(true);
+        }
+        else if (args.Code == "Escape")
+        {
+            _keywords = null;
+            DataGrid.UpdateFilterKeywords(_keywords);
+        }
+    }
+
+    private Task HandleOnClear(MouseEventArgs args)
+    {
+        _keywords = null;
+        DataGrid.UpdateFilterKeywords(_keywords);
+        return DataGrid.RefreshAsync(true);
+    }
+
+    private Task HandleOnSearch(MouseEventArgs args)
+    {
+        DataGrid.UpdateFilterKeywords(_keywords);
+        return DataGrid.RefreshAsync(true);
+    }
+}

@@ -1,0 +1,60 @@
+@typeparam TItem
+
+<MCard>
+    <MToolbar Dense>
+        <MAppBarTitle>@DataGrid.I18nT(EnjoyI18nKey.DataGrid_Filter_DynamicTitle)</MAppBarTitle>
+            <MSpacer />
+
+         <MButton Icon OnClick="@HandleOnClearFilter">
+             <MIcon>mdi-broom</MIcon>
+         </MButton>
+
+         <MButton Icon OnClick="@HandleOnApplyFilter">
+             <MIcon>mdi-magnify</MIcon>
+         </MButton>
+
+         <MButton Icon OnClick="@HandleOnChangeSize">
+             <MIcon>@(Handle.IsFullscreen ? "mdi-window-minimize" : "mdi-window-maximize")</MIcon>
+         </MButton>
+
+         <MButton Icon OnClick="@Handle.OnClose">
+             <MIcon>mdi-close</MIcon>
+         </MButton>
+     </MToolbar>
+
+     <div class="d-flex align-stretch overflow-auto" style="width:100%;@(Handle.IsFullscreen ? "height:calc(100% - 64px);position:absolute;" : "height:480px;")">
+         <div class="e-dgfilter pa-5" style="min-height:480px;">
+             <DataGridDynamicFilter DataGrid="@DataGrid" Filter="@DataGrid.RootFilterCondition"/>
+         </div>
+     </div>
+ </MCard>
+
+@code {
+    [Parameter]
+    [NotNull]
+    public IDataGrid<TItem>? DataGrid { get; set; }
+
+    [Parameter]
+    [NotNull]
+    public IPopupHandle? Handle{ get; set; }
+
+    private Task HandleOnChangeSize()
+    {
+        return Handle.SetFullscreen(!Handle.IsFullscreen);
+    }
+
+    private async void HandleOnApplyFilter()
+    {
+        await Handle.OnClose.InvokeAsync();
+        await DataGrid.RefreshAsync(true);
+    }
+
+    private async void HandleOnClearFilter()
+    {
+        DataGrid.RootFilterCondition.Filters?.Clear();
+        DataGrid.RootFilterCondition.Filters = null;
+
+        await Handle.OnClose.InvokeAsync();
+        await DataGrid.RefreshAsync(true);
+    }
+}

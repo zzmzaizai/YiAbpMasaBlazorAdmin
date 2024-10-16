@@ -1,0 +1,70 @@
+﻿@typeparam TItem
+
+@if (Column.Children.Count > 0)
+{
+    <EText Class="pr-2">@Column.GetTitle()</EText>
+    <ul class="e-dgfilter-group">
+        @foreach (var item in Column.Children)
+        {
+            <li class="e-dgfilter-item e-dgfilter-group-item">
+                <DataGridColumnSetting @key="@item.Id" Column="@item" />
+            </li>
+        }
+    </ul>
+}
+else
+{
+    var cache = Column.StateCache;
+    <div class="d-flex flex-row" style="gap:0.25rem;">
+        <EText Class="pr-2">@Column.GetTitle()</EText>
+        <MButton title="可见" Icon Small ActiveClass="primary" IsActive="@cache.Visible" IconName="mdi-table-column" OnClick="@HandleOnVisibleClick" />
+        <MButton title="排序" Icon Small ActiveClass="primary" IsActive="@cache.Sortable" IconName="mdi-sort" OnClick="@HandleOnSortableClick" />
+        <MButton title="换位" Icon Small ActiveClass="primary" IsActive="@cache.Reorderable" IconName="mdi-numeric" OnClick="@HandleOnReorderableClick" />
+        <MButton title="列宽" Icon Small ActiveClass="primary" IsActive="@cache.Resizable" IconName="mdi-format-horizontal-align-center" OnClick="@HandleOnResizableClick" />
+        <MButton title="分组" Icon Small ActiveClass="primary" IsActive="@(cache.Groupable && !Column.IsGrouping)" IconName="mdi-sigma" OnClick="@HandleOnGroupableClick" Disabled="@Column.IsGrouping" />
+        <MButton title="冻结" Icon Small ActiveClass="primary" IsActive="@(cache.Frozen!=(false, false))" IconName="@GetFrozenIcon(cache.Frozen)" Disabled="@(Column.GetParent() is not null)" OnClick="@HandleOnFrozenClick" />
+    </div>
+}
+
+@code {
+    [Parameter]
+    [NotNull]
+    public DataGridColumn<TItem>? Column { get; set; }
+
+    private void HandleOnVisibleClick() => Column.StateCache.Visible = !Column.StateCache.Visible;
+
+    private void HandleOnSortableClick() => Column.StateCache.Sortable = !Column.StateCache.Sortable;
+
+    private void HandleOnReorderableClick() => Column.StateCache.Reorderable = !Column.StateCache.Reorderable;
+
+    private void HandleOnResizableClick() => Column.StateCache.Resizable = !Column.StateCache.Resizable;
+
+    private void HandleOnGroupableClick() => Column.StateCache.Groupable = !Column.StateCache.Groupable;
+
+    private void HandleOnFrozenClick()
+    {
+        var frozen = Column.StateCache.Frozen;
+        if (frozen == (false, false))
+        {
+            Column.StateCache.Frozen = (true, false);
+        }
+        else if (frozen == (true, false))
+        {
+            Column.StateCache.Frozen = (false, true);
+        }
+        else if (frozen.Tail)
+        {
+            Column.StateCache.Frozen = (false, false);
+        }
+    }
+
+    private static string GetFrozenIcon((bool, bool) value)
+    {
+        return value switch
+        {
+            (true, false) => "mdi-format-horizontal-align-left",
+            (false, false) => "mdi-format-horizontal-align-right",
+            _ => "mdi-arrow-expand-horizontal",
+        };
+    }
+}

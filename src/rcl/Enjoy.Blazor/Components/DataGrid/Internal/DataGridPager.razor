@@ -1,0 +1,85 @@
+﻿@typeparam TItem where TItem : class, new()
+
+@if (DataGrid.Pageable)
+{
+    <div class="e-dg__pager m-data-footer">
+        <div class="m-data-footer__select mx-2">
+            @DataGrid.I18nT(EnjoyI18nKey.DataGrid_Pager_ItemsPerPage)
+            <MSelect TItem="int" HideDetails="true" TValue="int" TItemValue="int"
+                     Class="mx-0"
+                     MinWidth="75"
+                     Value="@DataGrid.PageSize"
+                     ItemValue="x=>x"
+                     ItemText="x=>x.ToString()"
+                     OnSelect="DataGrid.ChangPageSize"
+                     Items="@DataGrid.ItemsPerPageOptions" />
+        </div>
+        <div class="mx-2">@DataGrid.GetPagingSummary()</div>
+        <div class="ml-auto">
+            <ul class="m-pagination" style="gap:0.25rem;">
+                <li>
+                    <MButton Fab XSmall Disabled="@(DataGrid.Skip <= 0)" OnClickStopPropagation OnClick="FirstPage">
+                        <MIcon>mdi-page-first</MIcon>
+                    </MButton>
+                </li>
+                <li>
+                    <MButton Fab XSmall Disabled="@(DataGrid.Skip <= 0)" OnClickStopPropagation OnClick="PrevPage">
+                        <MIcon>mdi-chevron-left</MIcon>
+                    </MButton>
+                </li>
+                @if (!DataGrid.IsCardView)
+                {
+                    foreach (var i in GetVisiblePages())
+                    {
+                        <li>
+                            <MButton Fab XSmall IsActive="@(i == DataGrid.PageIndex)" ActiveClass="primary" OnClickStopPropagation OnClick="e=> DataGrid.GoToPage(i)">
+                                @(i + 1)
+                            </MButton>
+                        </li>
+                    }
+                }
+                <li>
+                    <MButton Fab XSmall Disabled="@(DataGrid.PageIndex == DataGrid.NumberOfPages - 1)" OnClickStopPropagation OnClick="NextPage">
+                        <MIcon>mdi-chevron-right</MIcon>
+                    </MButton>
+                </li>
+                <li>
+                    <MButton Fab XSmall Disabled="@(DataGrid.PageIndex == DataGrid.NumberOfPages - 1)" OnClickStopPropagation OnClick="LastPage">
+                        <MIcon>mdi-page-last</MIcon>
+                    </MButton>
+                </li>
+            </ul>
+        </div>
+    </div>
+}
+
+@code{
+    [Parameter]
+    [NotNull]
+    public EDataGrid<TItem>? DataGrid { get; set; }
+
+    private IEnumerable<int> GetVisiblePages()
+    {
+        var count = Math.Min(DataGrid.NumberOfPages, DataGrid.PaginationLength);
+        var size = DataGrid.PageIndex - (int)Math.Floor(DataGrid.PaginationLength / 2.0);
+        var diff = size + count - DataGrid.NumberOfPages;
+
+        if (diff > 0)
+        {
+            size -= diff;
+        }
+        if (size < 0)
+        {
+            size = 0;
+        }
+        return Enumerable.Range(size, count);
+    }
+
+    private Task FirstPage() => DataGrid.FirstPage();
+
+    private Task PrevPage() => DataGrid.PrevPage();
+
+    private Task NextPage() => DataGrid.NextPage();
+
+    private Task LastPage() => DataGrid.LastPage();
+}

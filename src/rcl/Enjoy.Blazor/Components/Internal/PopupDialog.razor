@@ -1,0 +1,59 @@
+﻿@inherits Masa.Blazor.Popup.Components.PopupComponentBase
+@implements IPopupHandle
+@attribute [ParametersSettable]
+
+<MDialog @attributes="@Attributes"
+         Eager
+         Persistent
+         Scrollable="@IsScrolling" 
+         Value="@Visible"
+         Fullscreen="@_fullscreen"
+         MaxWidth="@(_fullscreen? "auto": MaxWidth)">
+    @if (ChildContent is not null)
+    {
+        @ChildContent(this)
+    }
+</MDialog>
+
+
+@code {
+    private bool _fullscreen;
+
+    /// <summary>
+    /// 获得/设置 最大宽度 默认为 480px
+    /// </summary>
+    [Parameter]
+    public StringNumber MaxWidth { get; set; } = 480;
+
+    /// <summary>
+    /// 获得/设置 BodyTemplate 实例
+    /// </summary>
+    [Parameter]
+    public RenderFragment<IPopupHandle>? ChildContent { get; set; }
+
+    /// <summary>
+    /// 获得/设置 是否弹窗正文超长时滚动 默认为不滚动
+    /// </summary>
+    [Parameter]
+    public bool IsScrolling { get; set; } = false;
+
+    private async Task HandleOnClose()
+    {
+        Visible = false;
+        await ClosePopupAsync(Visible);
+    }
+
+    bool IPopupHandle.IsFullscreen => _fullscreen;
+
+    async Task IPopupHandle.SetFullscreen(bool value)
+    {
+        if (_fullscreen != value)
+        {
+            _fullscreen = value;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    EventCallback IPopupHandle.OnClose => EventCallback.Factory.Create(this, HandleOnClose);
+}
+

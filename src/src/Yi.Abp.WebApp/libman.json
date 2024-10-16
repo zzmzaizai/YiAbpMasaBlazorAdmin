@@ -1,0 +1,30 @@
+{
+    "version": "1.0",
+    "defaultProvider": "cdnjs",
+    "libraries": [
+        {
+            "provider": "jsdelivr",
+            "library": "mdi@2.2.43",
+            "destination": "wwwroot/lib/mdi/",
+            "files": [
+                "css/materialdesignicons.css",
+                "css/materialdesignicons.min.css",
+                "css/materialdesignicons.min.css.map",
+                "fonts/materialdesignicons-webfont.eot",
+                "fonts/materialdesignicons-webfont.svg",
+                "fonts/materialdesignicons-webfont.ttf",
+                "fonts/materialdesignicons-webfont.woff",
+                "fonts/materialdesignicons-webfont.woff2",
+                "preview.html"
+            ]
+        },
+        {
+            "library": "echarts@5.5.1",
+            "destination": "wwwroot/lib/echarts/"
+        },
+        {
+            "library": "Sortable@1.15.3",
+            "destination": "wwwroot/lib/Sortable/"
+        }
+    ]
+}

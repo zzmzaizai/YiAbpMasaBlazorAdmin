@@ -1,0 +1,197 @@
+﻿@using Masa.Blazor.Components.ItemGroup
+@using Masa.Blazor.Mixins
+@inherits Masa.Blazor.Components.ItemGroup.MItemGroupBase
+@typeparam TItem
+
+<div style="display:none;">
+    <CascadingValue Value="this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+</div>
+
+<Defer>
+    @if (Row is null)
+    {
+        var actions = GetTopbarActions();
+
+        <MMenu OffsetY MaxHeight="400">
+            <ActivatorContent>
+                <MButton Icon OnClickStopPropagation @attributes="@context.Attrs" Class="hidden-md-and-up">
+                    <MIcon>mdi-pencil</MIcon>
+                </MButton>
+            </ActivatorContent>
+            <ChildContent>
+                <MList Dense>
+                <MListItemGroup>
+                    @foreach (var action in actions)
+                    {
+                        <MListItem Dense OnClick="action.Value">
+                            <MListItemContent>
+                                <MListItemTitle Class="m-btn__content">@action.Key.ChildContent</MListItemTitle>
+                            </MListItemContent>
+                        </MListItem>
+                    }
+                    </MListItemGroup>
+                </MList>
+            </ChildContent>
+        </MMenu>
+
+        foreach (var action in actions)
+        {
+            <MButton @key="@action"
+                     Class="@(action.Key.Class +" hidden-sm-and-down")"
+                     OnClickStopPropagation
+                     OnClick="@action.Value"
+                     Disabled="@_locks.Contains(action.Key)"
+                     Loading="@_locks.Contains(action.Key)"
+                     Icon="@action.Key.Icon"
+                     XSmall="@action.Key.XSmall"
+                     Small="@action.Key.Small"
+                     Large="@action.Key.Large"
+                     XLarge="@action.Key.XLarge"
+                     Block="@action.Key.Block"
+                     ChildContent="@action.Key.ChildContent"
+                     Color="@action.Key.Color"
+                     Height="@action.Key.Height"
+                     LoaderContent="@action.Key.LoaderContent"
+                     MaxHeight="@action.Key.MaxHeight"
+                     MaxWidth="@action.Key.MaxWidth"
+                     MinHeight="@action.Key.MinHeight"
+                     MinWidth="@action.Key.MinWidth"
+                     Outlined="@action.Key.Outlined"
+                     Width="@action.Key.Width" />
+        }
+    }
+    else
+    {
+        var (inlines, popovers) = GetContentRowActions();
+
+        foreach (var action in inlines)
+        {
+            <MButton @key="@action"
+                        OnClickStopPropagation
+                        OnClick="@action.Value"
+                        Disabled="@_locks.Contains(action.Key)"
+                        Loading="@_locks.Contains(action.Key)"
+                        Icon="@action.Key.Icon"
+                        XSmall="@action.Key.XSmall"
+                        Small="@action.Key.Small"
+                        Large="@action.Key.Large"
+                        XLarge="@action.Key.XLarge"
+                        Block="@action.Key.Block"
+                        ChildContent="@action.Key.ChildContent"
+                        Color="@action.Key.Color"
+                        Height="@action.Key.Height"
+                        LoaderContent="@action.Key.LoaderContent"
+                        MaxHeight="@action.Key.MaxHeight"
+                        MaxWidth="@action.Key.MaxWidth"
+                        MinHeight="@action.Key.MinHeight"
+                        MinWidth="@action.Key.MinWidth"
+                        Outlined="@action.Key.Outlined"
+                        Width="@action.Key.Width" />
+        }
+
+        if (popovers.Count > 0)
+        {
+            <MMenu OffsetY MaxHeight="400">
+                <ActivatorContent>
+                    <MButton Icon OnClickStopPropagation @attributes="@context.Attrs" Class="hidden-md-and-up">
+                        <MIcon>mdi-pencil</MIcon>
+                    </MButton>
+                </ActivatorContent>
+                <ChildContent>
+                    <MList Dense>
+                        <MListItemGroup>
+                            @foreach (var action in popovers)
+                            {
+                                <MListItem Dense OnClick="action.Value">
+                                    <MListItemContent>
+                                        <MListItemTitle Class="m-btn__content">@action.Key.ChildContent</MListItemTitle>
+                                    </MListItemContent>
+                                </MListItem>
+                            }
+                        </MListItemGroup>
+                    </MList>
+                </ChildContent>
+            </MMenu>
+        }
+    }
+</Defer>
+
+@code{
+    private readonly List<MButton> _locks = [];
+
+    public DataGridAction() : base(Masa.Blazor.Mixins.GroupType.ButtonGroup) { }
+
+    [Parameter]
+    [NotNull]
+    public IDataGrid<TItem>? DataGrid { get; set; }
+
+    [Parameter]
+    public DataGridRow<TItem>? Row { get; set; }
+
+    private Dictionary<MButton, EventCallback<MouseEventArgs>> GetTopbarActions()
+    {
+        var actions = new Dictionary<MButton, EventCallback<MouseEventArgs>>();
+        foreach (var button in Items.OfType<MButton>())
+        {
+            var permitted = true;
+            if (button.Attributes.TryGetValue("authority", out object? authority))
+            {
+                var value = authority?.ToString();
+                permitted = string.IsNullOrEmpty(value) || DataGrid.CheckPermission(value);
+            }
+
+            if (permitted)
+            {
+                actions.Add(button, EventCallback.Factory.Create<MouseEventArgs>(this, e => HandleOnActionClick(e, button)));
+            }
+        }
+
+        return actions;
+    }
+
+    private (Dictionary<MButton, EventCallback<MouseEventArgs>>, Dictionary<MButton, EventCallback<MouseEventArgs>>) GetContentRowActions()
+    {
+        var inlines = new Dictionary<MButton, EventCallback<MouseEventArgs>>();
+        var popovers = new Dictionary<MButton, EventCallback<MouseEventArgs>>();
+
+        foreach (var button in Items.OfType<MButton>())
+        {
+            var permitted = true;
+            if (button.Attributes.TryGetValue("authority", out object? authority))
+            {
+                var value = authority?.ToString();
+                permitted = string.IsNullOrEmpty(value) || DataGrid.CheckPermission(value);
+            }
+
+            if (permitted)
+            {
+                if (button.Attributes.ContainsKey("popover"))
+                    popovers.Add(button, EventCallback.Factory.Create<MouseEventArgs>(this, e => HandleOnActionClick(e, button)));
+                else
+                    inlines.Add(button, EventCallback.Factory.Create<MouseEventArgs>(this, e => HandleOnActionClick(e, button)));
+            }
+        }
+
+        return (inlines, popovers);
+    }
+
+    private async Task HandleOnActionClick(MouseEventArgs e, MButton button)
+    {
+        if (!_locks.Contains(button))
+        {
+            _locks.Add(button);
+
+            try
+            {
+                await DataGrid.HandleOnActionClick(e, button, Row);
+            }
+            catch { }
+            finally
+            {
+                _locks.Remove(button);
+            }
+        }
+    }
+}

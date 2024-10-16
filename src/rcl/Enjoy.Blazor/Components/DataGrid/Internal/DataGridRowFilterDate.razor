@@ -1,0 +1,114 @@
+﻿<MMenu @bind-Value="@_visible" CloseOnContentClick="false" NudgeLeft="36">
+    <ActivatorContent>
+        <MTextField @attributes="@context.Attrs" 
+                    Value="@_dateTime"
+                    AppendIcon="mdi-calendar-clock" 
+                    OnAppendClick="HandleOnOpenMenu"
+                    OnClearClick="HandleOnClearFilter"
+                    Readonly 
+                    Outlined 
+                    Dense 
+                    HideDetails="true"
+                    Style="box-sizing: border-box;"
+                    Clearable />
+    </ActivatorContent>
+    <ChildContent>
+        <MCard>
+            <MNavigationDrawer Permanent Width="@("100%")">
+                <MRow Class="fill-height" NoGutters>
+                    <MNavigationDrawer Width="210" Permanent>
+                        <MList Dense>
+                            <MListItemGroup Color="deep-purple accent-3">
+                                @foreach (var comparator in Column.GetComparisons(DataGrid.I18nT))
+                                {
+                                    if (comparator.Value != ComparisonOperator.Unset)
+                                    {
+                                        <MListItem Dense OnClick="()=> HandleOnComparatorClick(comparator)">
+                                            <MListItemContent>
+                                                <MListItemTitle>
+                                                    <b>@comparator.Text</b>
+                                                    <span>@comparator.Name</span>&nbsp;
+                                                </MListItemTitle>
+                                            </MListItemContent>
+                                        </MListItem>
+                                    }
+                                }      
+                            </MListItemGroup>
+                        </MList>
+                    </MNavigationDrawer>
+                    <PDateDigitalClockPickerView @bind-Value="_dateTime" TimeFormat="TimeFormat.Hr24" MultiSection UseSeconds Locale="@Column.GetCultureInfo().Name" />
+                </MRow>
+            </MNavigationDrawer>
+
+            <MCardActions>
+                <MButton Icon OnClickStopPropagation OnClick="HandleOnClose">
+                    <MIcon>mdi-close</MIcon>
+                </MButton>
+                <MSpacer/>
+                <MButton Color="error" OnClickStopPropagation OnClick="HandleOnClearFilter">
+                    <MIcon Left>mdi-broom</MIcon>
+                    @DataGrid.I18nT(EnjoyI18nKey.DataGrid_Filter_ClearText)
+                </MButton>
+                <MButton Color="primary" OnClickStopPropagation OnClick="HandleOnApplyFilter" Disabled="@(!_dateTime.HasValue)">
+                    <MIcon>mdi-check</MIcon>
+                     @DataGrid.I18nT(EnjoyI18nKey.DataGrid_Filter_ApplyText)
+                </MButton>
+            </MCardActions>
+        </MCard>
+    </ChildContent>
+</MMenu>
+
+@code {
+    private bool _visible;
+    private DateTime? _dateTime;
+
+    [Parameter]
+    [NotNull]
+    public IDataGrid? DataGrid { get; set; }
+
+    [Parameter]
+    [NotNull]
+    public IDataGridColumn? Column { get; set; }  
+
+    DataGridFilterCondition Filter => Column.RowFilter;
+
+    private StringNumber Action
+    {
+        get => (int)Column.RowFilter.Comparison;
+        set
+        {
+            if (value.IsT1)
+            {
+                Filter.Comparison = (ComparisonOperator)value.AsT1;
+            }
+        }
+    }
+
+    private void HandleOnClose() => _visible = false;
+
+    private void HandleOnOpenMenu()
+    {
+        var _dateTime = Filter.GetValue<DateTime?>() ?? DateTime.Now;
+        _visible = true;
+    }
+
+    private void HandleOnComparatorClick(SelectItem<ComparisonOperator> comparator)
+    {
+        Filter.Comparison = comparator.Value;
+    }
+
+    private Task HandleOnApplyFilter(MouseEventArgs args)
+    {
+        _visible = false;
+        Filter.SetValue<DateTime?>(_dateTime);
+        return Column.ApplyFilterAsync(false);
+    }
+
+    private Task HandleOnClearFilter(MouseEventArgs args)
+    {
+        _visible = false; 
+        _dateTime = null;
+        Filter.SetValue<DateTime?>(_dateTime);
+        return Column.ApplyFilterAsync(true);
+    }
+}

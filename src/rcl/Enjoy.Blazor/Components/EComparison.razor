@@ -1,0 +1,79 @@
+﻿@typeparam TValue
+
+<MMenu>
+    <ActivatorContent>
+        <MChip Label @attributes="@context.Attrs">
+            <MIcon Left>mdi-filter</MIcon>
+            @GetComparatorSymbol(Condition.Comparison)
+        </MChip>
+    </ActivatorContent>
+    <ChildContent>
+        <MList Dense>
+            <MListItemGroup Color="deep-purple accent-3">
+                @foreach (var comparator in Comparators)
+                {
+                    <MListItem Dense OnClick="()=> HandleOnComparatorClick(comparator)">
+                        <MListItemContent>
+                            <MListItemTitle>
+                                <b>@GetComparatorSymbol(comparator)</b>
+                                <span>@GetComparatorName(comparator)</span>
+                            </MListItemTitle>
+                        </MListItemContent>
+                    </MListItem>
+                }
+            </MListItemGroup>
+        </MList>
+    </ChildContent>
+</MMenu>
+
+
+@code {
+    bool _cseInsensitive;
+
+    [Parameter]
+    [NotNull]
+    public IFilterCondition<TValue>? Condition { get; set; }
+
+    [Parameter]
+    public bool CaseInsensitive
+    {
+        get => _cseInsensitive;
+        set => _cseInsensitive = value;
+    }
+
+    [Parameter]
+    public List<ComparisonOperator> Comparators { get; set; } = new() { ComparisonOperator.Equal };
+
+    [Parameter]
+    public Func<string, string>? I18nT { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Condition.CaseInsensitive = _cseInsensitive;
+    }
+
+    string? GetComparatorSymbol(ComparisonOperator comparator)
+    {
+        var attribute = comparator.ReadAttribute();
+        return CaseInsensitive ? attribute.Symbol?.ToLowerInvariant() : attribute.Symbol;
+    }
+
+    string? GetComparatorName(ComparisonOperator comparator)
+    {
+        var attribute = comparator.ReadAttribute();
+        if (I18nT is not null && !string.IsNullOrEmpty(attribute.I18nKey))
+        {
+            return I18nT(attribute.I18nKey);
+        }
+        return CaseInsensitive ? attribute.Symbol?.ToLowerInvariant() : attribute.Symbol;
+    }
+
+    void HandleOnComparatorClick(ComparisonOperator comparator)
+    {
+        Condition.Comparison = comparator;
+        if (comparator == ComparisonOperator.Unset)
+        {
+            Condition.Value = default;
+        }
+    }
+}

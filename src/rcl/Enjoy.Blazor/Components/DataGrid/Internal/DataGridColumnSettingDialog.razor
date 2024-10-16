@@ -1,0 +1,95 @@
+﻿@typeparam TItem where TItem : class, new()
+
+<MCard>
+    <MToolbar Dense>
+        <MAppBarTitle>@DataGrid.I18nT(EnjoyI18nKey.DataGrid_Topbar_SettingDialogTitle)</MAppBarTitle>
+        <MSpacer />
+
+         <MButton Icon OnClick="@HandleOnClearSetting">
+             <MIcon>mdi-refresh</MIcon>
+         </MButton>
+
+         <MButton Icon OnClick="@HandleOnApplySetting">
+             <MIcon>mdi-content-save</MIcon>
+         </MButton>
+
+        <MButton Icon OnClick="@HandleOnChangeSize">
+            <MIcon>@(Handle.IsFullscreen ? "mdi-window-minimize" : "mdi-window-maximize")</MIcon>
+        </MButton>
+
+        <MButton Icon OnClick="@Handle.OnClose">
+            <MIcon>mdi-close</MIcon>
+        </MButton>
+    </MToolbar>
+
+    <div class="d-flex align-stretch overflow-auto" style="width:100%;@(Handle.IsFullscreen ? "height:calc(100% - 64px);position:absolute;" : "height:480px;")">
+        <div class="e-dgfilter pa-5" style="min-height:480px;">
+            <EText>数据列</EText>
+            <ul class="e-dgfilter-group">
+                @foreach (var item in DataGrid.OrphanColumns)
+                {
+                    var category = item.GetCategory();
+                    if (category == ColumnType.Data || category == ColumnType.Tree || category == ColumnType.Groups)
+                    {
+                        <li class="e-dgfilter-item e-dgfilter-group-item">
+                            <DataGridColumnSetting @key="@item.Id" Column="@item" />
+                        </li>
+                    }
+                }
+            </ul>
+        </div>
+    </div>
+
+    <MCardActions>
+        <MSpacer/>
+        <MChip Class="mr-1" Label><MIcon Left Color="primary">mdi-table-column</MIcon>可见</MChip>
+        <MChip Class="mr-1" Label><MIcon Left Color="primary">mdi-sort</MIcon>排序</MChip>
+        <MChip Class="mr-1" Label><MIcon Left Color="primary">mdi-numeric</MIcon>换位</MChip>
+        <MChip Class="mr-1" Label><MIcon Left Color="primary">mdi-format-horizontal-align-center</MIcon>列宽</MChip>
+        <MChip Class="mr-1" Label><MIcon Left Color="primary">mdi-sigma</MIcon>分组</MChip>
+        <MChip Class="mr-1" Label><MIcon Left Color="primary">mdi-format-horizontal-align-left</MIcon>左冻结</MChip>
+        <MChip Class="mr-1" Label><MIcon Left Color="primary">mdi-format-horizontal-align-right</MIcon>右冻结</MChip>
+    </MCardActions>
+</MCard>
+
+@code {
+    [Parameter]
+    [NotNull]
+    public EDataGrid<TItem>? DataGrid { get; set; }
+
+    [Parameter]
+    [NotNull]
+    public IPopupHandle? Handle { get; set; }
+
+    private static string GetFrozenIcon((bool, bool) value)
+    {
+        return value switch
+        {
+            (true, false) => "mdi-format-horizontal-align-left",
+            (false, false) => "mdi-format-horizontal-align-right",
+            _ => "mdi-arrow-expand-horizontal",
+        };
+    }
+
+    private Task HandleOnChangeSize()
+    {
+        return Handle.SetFullscreen(!Handle.IsFullscreen);
+    }
+
+    private async Task HandleOnClose()
+    {
+        DataGrid.ResetColumnSetting();
+        await Handle.OnClose.InvokeAsync();
+    }
+
+    private async void HandleOnApplySetting()
+    {
+        await Handle.OnClose.InvokeAsync();
+        await DataGrid.ApplyColumnSetting();
+    }
+
+    private void HandleOnClearSetting()
+    {
+        DataGrid.ResetColumnSetting();
+    }
+}

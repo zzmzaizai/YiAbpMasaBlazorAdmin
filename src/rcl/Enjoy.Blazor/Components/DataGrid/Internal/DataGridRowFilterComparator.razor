@@ -1,0 +1,77 @@
+﻿<MMenu>
+    <ActivatorContent>
+        <MButton OnClickStopPropagation Class="@GetColor()" @attributes="@context.Attrs">
+            <MIcon Left>mdi-filter</MIcon>
+            @GetComparatorSymbol()
+        </MButton>
+    </ActivatorContent>
+    <ChildContent>
+        <MList Dense>
+            <MListItemGroup Color="deep-purple accent-3">
+                @foreach (var comparator in Column.GetComparisons(DataGrid.I18nT))
+                {
+                    <MListItem Dense OnClick="()=> HandleOnComparatorClick(comparator)">
+                        <MListItemContent>
+                            <MListItemTitle>
+                                <b>@comparator.Text</b>
+                                <span>@comparator.Name</span>&nbsp;
+                            </MListItemTitle>
+                        </MListItemContent>
+                    </MListItem>
+                }  
+            </MListItemGroup>
+        </MList>
+    </ChildContent>
+</MMenu>
+
+@code {
+    [Parameter]
+    [NotNull]
+    public IDataGrid? DataGrid { get; set; }
+
+    [Parameter]
+    [NotNull]
+    public IDataGridColumn? Column { get; set; }
+
+    private DataGridFilterCondition Filter => Column.RowFilter;
+
+    private async Task HandleOnApplyFilter(StringNumber value)
+    {
+        if (EnumExtensions.TryParseToEnum<ComparisonOperator>(value, out var comparator))
+        {
+            Filter.Comparison = comparator;
+            if (Filter.IsActive())
+            {
+                await Column.ApplyFilterAsync(false);
+            }
+        }
+    }
+
+    private Task HandleOnClearFilter(MouseEventArgs args) => Column.ApplyFilterAsync(true);
+
+    private string? GetColor()
+    {
+        return Filter.IsActive() ? "purple--text" : null;
+    }
+
+    private string? GetComparatorSymbol()
+    {
+        var symbol = Filter.Comparison.ReadAttribute().Symbol;
+        return Column.GetCaseInsensitive() ? symbol?.ToLowerInvariant() : symbol;
+    }
+
+    private async Task HandleOnComparatorClick(SelectItem<ComparisonOperator> comparator)
+    {
+        Filter.Comparison = comparator.Value;
+
+        if (comparator.Value == ComparisonOperator.Unset)
+        {
+            Filter.Reset();
+        }
+
+        if (Filter.IsActive())
+        {
+            await Column.ApplyFilterAsync(false);
+        }
+    }
+}

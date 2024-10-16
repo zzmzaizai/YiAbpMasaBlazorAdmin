@@ -1,0 +1,61 @@
+﻿#ui5-preload {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--cds-background, #f8f9fa);
+    transition: opacity .5s linear;
+    z-index: 9999;
+    display: flex;
+    flex-flow: column;
+    justify-content: center;
+    align-items: center;
+}
+
+@keyframes ui5-preload-animation {
+    0% {
+        transform: rotate(0);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.ui5-preload-fadeout {
+    animation: ui5-preload-fadeout-animation 2s;
+}
+
+@keyframes ui5-preload-fadeout-animation {
+    0% {
+        opacity: 1;
+        display: block;
+    }
+
+    100% {
+        opacity: 0;
+        display: block;
+    }
+}
+
+.ui5-preload-indicator {
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--ui5-text-primary,#000);
+    border-top-color: transparent;
+    border-radius: 100%;
+    animation: ui5-preload-animation infinite 0.75s linear;
+}
+
+html[mode='dark'] #ui5-preload, html.ui5-theme-dark #ui5-preload {
+    color-scheme: dark;
+    background-color: black;
+}
+
+@media (prefers-color-scheme: dark) {
+    html:not([mode='light']) #ui5-preload, html:not(.ui5-theme-light) #ui5-preload {
+        color-scheme: dark;
+        background-color: black;
+    }
+}

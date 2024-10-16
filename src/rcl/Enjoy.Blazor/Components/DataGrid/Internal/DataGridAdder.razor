@@ -1,0 +1,30 @@
+﻿@implements IRefreshState
+@typeparam TItem where TItem : class, new()
+
+@if (_dataContext.Children?.Count > 0)
+{
+    <div style="display:contents;">
+         @foreach (var context in _dataContext.Children)
+         {
+            <DataGridAddRow @key="context" DataGrid="@DataGrid" Context="context" />
+        }
+        <e-dgrow-detail bordered>
+            <div style="display:flex;padding: 0.5rem;gap:0.25rem;">
+                <MButton OnClickStopPropagation OnClick="@HandleOnCancel" Color="warning">
+                    <MIcon Left Class="mdi-rotate-180">mdi-delete</MIcon>
+                    @DataGrid.I18nT(EnjoyI18nKey.DataGrid_Operate_CancelText)
+                </MButton>
+
+                <MButton OnClickStopPropagation OnClick="@HandleOnReset">
+                    <MIcon Left>mdi-refresh</MIcon>
+                    @DataGrid.I18nT(EnjoyI18nKey.DataGrid_Operate_ResetText)
+                </MButton>
+
+                <MButton OnClickStopPropagation OnClick="@HandleOnSave" Color="primary" >
+                    <MIcon Left>mdi-content-save</MIcon>
+                    @DataGrid.I18nT(EnjoyI18nKey.DataGrid_Operate_SaveText)
+                </MButton>
+            </div>
+        </e-dgrow-detail>
+    </div>
+}

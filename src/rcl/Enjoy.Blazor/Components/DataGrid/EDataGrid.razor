@@ -1,0 +1,26 @@
+﻿@namespace Enjoy.Blazor.Components
+@typeparam TItem where TItem : class, new()
+@inherits ComponentBase
+@implements IDataGrid<TItem>
+@implements ICustomFilter<TItem>
+@implements IDisposable
+
+ <CascadingValue Value="IsDark" Name="IsDark">
+    <e-dg id="@Id" class="@ClassValue" style="@Style" break-width="@BreakWidth" role="grid">
+        <DataGridMask @ref="_mask" />
+        @if (_parameterParsed)
+        {
+            <DataGridBody @ref="_body" DataGrid="@this" TItem="TItem" />
+        }
+        else
+        {
+            <MSkeletonLoader Type="table" />
+            @if (ChildContent is not null)
+            {
+                <CascadingValue TValue="EDataGrid<TItem>" Value="@this" IsFixed>
+                    @ChildContent
+                </CascadingValue>
+            }
+        }
+    </e-dg>
+</CascadingValue>

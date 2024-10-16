@@ -1,0 +1,324 @@
+﻿@typeparam TModel
+@inherits Masa.Blazor.Popup.Components.PopupComponentBase
+@implements IEditor<TModel>
+@implements IRefreshState
+
+<MDialog @attributes="@Attributes" 
+         Scrollable="@IsScrolling" 
+         Value="@Visible" 
+         Persistent 
+         Fullscreen="@_fullscreen" 
+         MaxWidth="@(_fullscreen? "auto": MaxWidth)" 
+         @onkeyup="@HandleOnKeyDown">
+
+    <MForm @ref="@_form" Model="@Model">
+        <MCard>
+            <MCardTitle>
+                @Title
+
+                <MSpacer/>
+
+                @if (Maximizable)
+                {
+                    <MButton Icon OnClick="@HandleOnMax">
+                        <MIcon>@(_fullscreen ? "fa fa-window-restore" : "fa fa-window-maximize")</MIcon>
+                    </MButton>
+                }
+
+                @if (Closable)
+                {
+                    <MButton Icon OnClick="HandleOnClose">
+                        <MIcon>mdi-close</MIcon>
+                    </MButton>
+                }
+            </MCardTitle>
+            <MCardText>
+                @if(Row)
+                {
+                    <MRow NoGutters>
+                        @if (BodyTemplate is not null)
+                        {
+                            @BodyTemplate(this)
+                        }
+                    </MRow>
+                }
+                else 
+                {
+                    @if (BodyTemplate is not null)
+                    {
+                        @BodyTemplate(this)
+                    }
+                }
+            </MCardText>
+
+            <MDivider/>
+
+            <MCardActions>
+                <CascadingValue Value="this" IsFixed="true">
+                    @if (Start && ActionTemplate is not null)
+                    {
+                        @ActionTemplate.Invoke(Model)
+                    }
+
+                    <MSpacer></MSpacer>
+
+                    @if (!Start && ActionTemplate is not null)
+                    {
+                        @ActionTemplate.Invoke(Model)
+                    }
+                </CascadingValue>
+
+                @if (Confirmable)
+                {
+                    <MButton Color="OkColor" Disabled="_okLoading" Loading="_okLoading" OnClick="HandleOnConfirm">
+                        @if (!string.IsNullOrWhiteSpace(CancelIcon))
+                        {
+                            <MIcon Left>@ConfirmIcon</MIcon>
+                        }
+                        @ConfirmText
+                    </MButton>
+                }
+
+                @if (Cancelable)
+                {
+                    <MButton Color="CancelColor" Disabled="_okLoading" OnClick="HandleOnCancel">
+                        @if (!string.IsNullOrWhiteSpace(CancelIcon))
+                        {
+                            <MIcon Left>@CancelIcon</MIcon>
+                        }
+                        @CancelText
+                    </MButton>
+                }
+            </MCardActions>
+        </MCard>
+    </MForm>
+</MDialog>
+
+
+@code {
+    private MForm? _form;
+    private bool _okLoading;
+    private bool _fullscreen;
+
+    /// <summary>
+    /// 获得/设置 弹窗标题
+    /// </summary>
+    [Parameter]
+    public string? Title { get; set; }
+
+    /// <summary>
+    /// 获得/设置 最大宽度 默认为 480px
+    /// </summary>
+    [Parameter]
+    public int MaxWidth { get; set; } = 480;
+
+    /// <summary>
+    /// 获得/设置 是否显示头部最大化按钮 默认显示
+    /// </summary>
+    [Parameter]
+    public bool Maximizable { get; set; } = true;
+
+    /// <summary>
+    /// 获得/设置 是否显示头部关闭按钮 默认显示
+    /// </summary>
+    [Parameter]
+    public bool Closable { get; set; } = true;
+
+    /// <summary>
+    /// 获得/设置 是否显示取消操作按钮 默认显示
+    /// </summary>
+    [Parameter]
+    public bool Cancelable { get; set; } = true;
+
+    /// <summary>
+    /// 获得/设置 取消操作文本
+    /// </summary>
+    [Parameter]
+    public string CancelText { get; set; } = "Cancel";
+
+    /// <summary>
+    /// 获得/设置 取消操作图标
+    /// </summary>
+    [Parameter]
+    public string? CancelIcon { get; set; }
+
+    /// <summary>
+    /// 获得/设置 取消操作颜色
+    /// </summary>
+    [Parameter]
+    public string CancelColor { get; set; } = "secondary";
+
+    /// <summary>
+    /// 获得/设置 取消操作回调方法
+    /// </summary>
+    [Parameter]
+    public Func<Task>? OnCancelAsync { get; set; }
+
+    /// <summary>
+    /// 获得/设置 取消操作时是否重置表单 默认重置
+    /// </summary>
+    [Parameter]
+    public bool CancelResetForm { get; set; } = true;
+
+    /// <summary>
+    /// 获得/设置 是否显示确认操作按钮 默认显示
+    /// </summary>
+    public bool Confirmable { get; set; } = true;
+
+    /// <summary>
+    /// 获得/设置 成功操作文本
+    /// </summary>
+    [Parameter]
+    public string ConfirmText { get; set; } = "Ok";
+
+    /// <summary>
+    /// 获得/设置 成功操作图标
+    /// </summary>
+    [Parameter]
+    public string? ConfirmIcon { get; set; }
+
+    /// <summary>
+    /// 获得/设置 成功操作颜色
+    /// </summary>
+    [Parameter]
+    public string ConfirmColor { get; set; } = "secondary";
+
+    /// <summary>
+    /// 获得/设置 成功操作回调委托
+    /// </summary>
+    [Parameter]
+    [NotNull]
+    public Func<EditContext, Task>? OnConfirmAsync { get; set; }
+
+    /// <summary>
+    /// 获得/设置 是否支持键盘 ESC 关闭当前弹窗 默认支持
+    /// </summary>
+    [Parameter]
+    public bool IsKeyboard { get; set; } = true;
+
+    /// <summary>
+    /// 获得/设置 是否新增实例
+    /// </summary>
+    [Parameter]
+    public bool IsAdd { get; set; } = true;
+
+    /// <summary>
+    /// 获得/设置 EditModel 实例
+    /// </summary>
+    [Parameter]
+    [NotNull]
+    public TModel? Model { get; set; }
+
+    /// <summary>
+    /// 获得/设置 BodyTemplate 实例
+    /// </summary>
+    [Parameter]
+    public RenderFragment<IEditor<TModel>>? BodyTemplate { get; set; }
+
+    /// <summary>
+    /// 获得/设置 动作放置于左边
+    /// </summary>
+    [Parameter]
+    public bool Start { get; set; }
+
+    /// <summary>
+    /// 获得/设置 动作模板
+    /// </summary>
+    [Parameter]
+    public RenderFragment<TModel>? ActionTemplate { get; set; }
+
+    /// <summary>
+    /// 获得/设置 是否弹窗正文超长时滚动 默认为不滚动
+    /// </summary>
+    [Parameter]
+    public bool IsScrolling { get; set; } = false;
+
+    /// <summary>
+    /// 获得/设置 内容是否放置在 <see cref="MRow" /> 组件中 默认放置
+    /// </summary>
+    [Parameter]
+    public bool Row { get; set; } = true;
+
+    /// <summary>
+    /// 获得/设置 键盘按下事件
+    /// </summary>
+    [Parameter]
+    public Func<KeyboardEventArgs,Task>? OnKeyDown { get; set; }
+
+    /// <summary>
+    /// 获得/设置 键盘按下事件
+    /// </summary>
+    [Parameter]
+    public Action<IRefreshState>? CaptureRef { get; set; }
+
+    /// <summary>
+    /// 获得/设置 查询时是否显示正在加载中动画 默认为 false
+    /// </summary>
+    [Parameter]
+    public bool ShowLoading { get; set; }
+
+    private async Task HandleOnMax()
+    {
+        _fullscreen = !_fullscreen;
+        await Task.CompletedTask;
+    }
+
+    private async Task HandleOnClose()
+    {
+        Visible = false;
+        await ClosePopupAsync(Visible);
+    }
+
+    private async Task HandleOnCancel()
+    {
+        if (CancelResetForm && _form is not null)
+        {
+            _form.Reset();
+        }
+
+        Visible = false;
+
+        if (OnCancelAsync is not null)
+        {
+            await OnCancelAsync();
+        }
+
+        await ClosePopupAsync(Visible);
+    }
+
+    private async Task HandleOnConfirm()
+    {
+        if (_form is null)
+            return;
+
+        if (!_form.Validate())
+            return;
+
+        if (OnConfirmAsync is not null)
+        {
+            _okLoading = true;
+            await OnConfirmAsync(_form!.EditContext!);
+            _okLoading = false;
+        }
+
+        Visible = false;
+
+        await ClosePopupAsync(Visible);
+    }
+
+    private async Task HandleOnKeyDown(KeyboardEventArgs args)
+    {
+        if (OnKeyDown is not null)
+            await OnKeyDown.Invoke(args);
+    }
+
+    Task IRefreshState.RefreshStateAsync() => InvokeAsync(StateHasChanged);
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+        if (firstRender)
+            CaptureRef?.Invoke(this);
+    }
+}
+

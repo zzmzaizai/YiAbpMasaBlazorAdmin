@@ -1,0 +1,47 @@
+﻿@typeparam TItem
+
+<e-dgrow-detail bordered>
+    <MButton Small Icon OnClickStopPropagation OnClick="@HandleOnRowExpand" Style="@($"margin-left: {Level*36}px;")">
+        <MIcon>@(_expanded ? "mdi-menu-right" : "mdi-menu-down")</MIcon>
+    </MButton>
+    <b>@($"{Column.GetTitle()}：{Data?.Key}")</b>
+</e-dgrow-detail>
+
+@if (_expanded)
+{
+    if (Data?.Subgroups is not null)
+    {
+        foreach (GroupResult subResult in Data.Subgroups)
+        {
+            <DataGridGrouping DataGrid="@DataGrid" Level="@(Level+ 1)" Column="@DataGrid.GroupingColumns[Level+ 1]" Data="@subResult"/>
+        }
+    }
+    else if (Data is not null)
+    {
+        foreach (DataGridRowContext<TItem> context in Data.Items)
+        {
+            <DataGridRow DataGrid="@DataGrid" Context="context" />
+        }
+    }
+}
+
+@code {
+    private bool _expanded = true;
+
+    [Parameter]
+    [NotNull]
+    public IDataGrid<TItem>? DataGrid { get; set; }
+
+    [Parameter]
+    [NotNull]
+    public IDataGridColumn? Column { get; init; }
+
+    [Parameter]
+    [NotNull]
+    public GroupResult? Data { get; init; }
+
+    [Parameter]
+    public int Level { get; init; }
+
+    private void HandleOnRowExpand() => _expanded = !_expanded;
+}
