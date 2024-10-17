@@ -24,7 +24,7 @@ var application = await builder.Services.AddApplicationAsync<YiAbpWebAppClientMo
 		.AddAuthorizationCore()
 		.AddSingleton<JwtAuthenticationStateProvider>()
 		.AddSingleton<AuthenticationStateProvider>(x => x.GetRequiredService<JwtAuthenticationStateProvider>())
-		.AddSingleton<AuthenticationMessageHandler>();
+		.AddTransient<AuthenticationMessageHandler>();
 
 	var containerBuilder = builder.Services.GetSingletonInstance<IServiceProviderFactory<ContainerBuilder>>();
 	builder.ConfigureContainer(containerBuilder);

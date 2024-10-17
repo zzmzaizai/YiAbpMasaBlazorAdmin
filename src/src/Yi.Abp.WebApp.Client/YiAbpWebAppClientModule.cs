@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Volo.Abp.Autofac;
 using Volo.Abp.Http.Client;
 using Yi.Framework.Rbac.Application.Contracts;
+using Yi.Framework.TenantManagement.Application.Contracts;
 
 namespace Yi.Abp.WebApp.Client;
 
@@ -21,17 +22,12 @@ public class YiAbpWebAppClientModule : AbpModule
 				switch (remoteServiceConfigurationName)
 				{
 					case nameof(YiFrameworkRbacApplicationContractsModule):
+					case nameof(YiFrameworkTenantManagementApplicationContractsModule):
 						{
 							clientBuilder.AddHttpMessageHandler<AuthenticationMessageHandler>();
 						}
 						break;
 				}
-			});
-
-			options.ProxyClientHandlerActions.Add(static (remoteServiceConfigurationName, provider, handler) =>
-			{
-				// 如果服务器有 https 证书，但是证书不安全，则需要使用下面语句设置不校验证书，直接允许
-				handler.ServerCertificateCustomValidationCallback = (message, cert, chain, error) => true;
 			});
 		});
 	}
@@ -41,17 +37,17 @@ public class YiAbpWebAppClientModule : AbpModule
 		var environment = context.Services.GetSingletonInstance<IWebAssemblyHostEnvironment>();
 		using var httpClient = new HttpClient();
 		var requestUri = Path.Combine(environment.BaseAddress, nameof(AppPublicSettings));
-		var uri = await httpClient.GetFromJsonAsync<AppPublicSettings>(requestUri);
-		if (uri is not null)
+		var settings = await httpClient.GetFromJsonAsync<AppPublicSettings>(requestUri)
+			?? throw new Exception("WebApp Configuration not found");
+
+		context.Services.AddSingleton(settings);
+		context.Services.AddHttpClientProxies([
+			(typeof(YiFrameworkRbacApplicationContractsModule).Assembly,nameof(YiFrameworkRbacApplicationContractsModule)),
+			(typeof(YiFrameworkTenantManagementApplicationContractsModule).Assembly,nameof(YiFrameworkTenantManagementApplicationContractsModule))
+		]);
+		Configure<AbpRemoteServiceOptions>(options =>
 		{
-			context.Services.AddHttpClientProxies(
-				typeof(YiFrameworkRbacApplicationContractsModule).Assembly,
-				nameof(YiFrameworkRbacApplicationContractsModule)
-			);
-			Configure<AbpRemoteServiceOptions>(options =>
-			{
-				options.RemoteServices.Default = new(uri.ApiUrl, uri.Ver);
-			});
-		}
+			options.RemoteServices.Default = new(settings.ApiUrl, settings.Ver);
+		});
 	}
 }

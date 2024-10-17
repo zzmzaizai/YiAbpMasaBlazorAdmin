@@ -15,6 +15,115 @@ namespace Yi.Abp.WebApp.Client;
 /// <summary>
 /// 
 /// </summary>
+public sealed class AppAuthentication : ComponentBase, IDisposable
+{
+	private bool _initialized = false;
+	private Task<AuthenticationState>? _currentAuthenticationStateTask;
+
+	/// <summary>
+	/// The content to which the authentication state should be provided.
+	/// </summary>
+	[Parameter]
+	public RenderFragment? ChildContent { get; set; }
+
+	[Inject]
+	[NotNull]
+	private IJSRuntime? JSRuntime { get; set; }
+
+	[Inject]
+	[NotNull]
+	private I18n? I18n { get; set; }
+
+	[Inject]
+	[NotNull]
+	private MasaBlazor? Masa { get; set; }
+
+	[Inject]
+	[NotNull]
+	private JwtAuthenticationStateProvider? AuthenticationStateProvider { get; set; }
+
+	protected override void OnInitialized()
+	{
+		AuthenticationStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
+		AuthenticationStateProvider.GetLocalStorageItemAsync += GetLocalStorageItemAsync;
+		AuthenticationStateProvider.SetLocalStorageItemAsync += SetLocalStorageItemAsync;
+		AuthenticationStateProvider.RemoveLocalStorageItemAsync += RemoveLocalStorageItemAsync;
+	}
+
+	protected override void BuildRenderTree(RenderTreeBuilder builder)
+	{
+		if (_initialized)
+		{
+			builder.OpenComponent<CascadingValue<Task<AuthenticationState>>>(0);
+			builder.AddComponentParameter(1, nameof(CascadingValue<Task<AuthenticationState>>.Value), _currentAuthenticationStateTask);
+			builder.AddComponentParameter(2, nameof(CascadingValue<Task<AuthenticationState>>.ChildContent), ChildContent);
+			builder.CloseComponent();
+		}
+	}
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender)
+		{
+			try
+			{
+				await AuthenticationStateProvider.ReadJwtTokenAsync(false);
+				_currentAuthenticationStateTask = AuthenticationStateProvider.GetAuthenticationStateAsync();
+				var state = await JSRuntime.InvokeAsync<ClientStates>("__yiAbpAppLoader.dirLangIsDark");
+				if (state is not null)
+				{
+					Masa.RTL = state.Dir == "rtl";
+					Masa.SetTheme(state.IsDark);
+					//I18n.SetCulture(CultureInfo.GetCultureInfo(state.Lang));
+				}
+			}
+			catch { }
+			finally
+			{
+				_initialized = true;
+			}
+			StateHasChanged();
+		}
+		else if (_initialized)
+		{
+			try
+			{
+				await JSRuntime.InvokeVoidAsync("__yiAbpAppLoader.loaded");
+			}
+			catch { }
+		}
+	}
+
+	private void OnAuthenticationStateChanged(Task<AuthenticationState> newAuthStateTask)
+	{
+		_ = InvokeAsync(() =>
+		{
+			_currentAuthenticationStateTask = newAuthStateTask;
+			StateHasChanged();
+		});
+	}
+
+	private ValueTask<string?> GetLocalStorageItemAsync(string key)
+		=> JSRuntime.InvokeAsync<string?>("localStorage.getItem", key);
+
+	private ValueTask SetLocalStorageItemAsync(string key, string data)
+		=> JSRuntime.InvokeVoidAsync("localStorage.setItem", key, data);
+
+	private ValueTask RemoveLocalStorageItemAsync(string key)
+		=> JSRuntime.InvokeVoidAsync("localStorage.removeItem", key);
+
+	void IDisposable.Dispose()
+	{
+		AuthenticationStateProvider.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+		AuthenticationStateProvider.GetLocalStorageItemAsync -= GetLocalStorageItemAsync;
+		AuthenticationStateProvider.SetLocalStorageItemAsync -= SetLocalStorageItemAsync;
+		AuthenticationStateProvider.RemoveLocalStorageItemAsync -= RemoveLocalStorageItemAsync;
+	}
+}
+
+/// <summary>
+/// 
+/// </summary>
 /// <param name="AccessToken"></param>
 /// <param name="RefreshToken"></param>
 /// <param name="ExpiresAt"></param>
@@ -169,7 +278,15 @@ public sealed class JwtAuthenticationStateProvider(AppPublicSettings settings) :
 				var identity = new ClaimsIdentity(JwtTokenData.GetClaimsFromJwt(_jwtToken.AccessToken), "jwt");
 				var user = new ClaimsPrincipal(identity);
 				var exp = user.FindFirst(c => c.Type.Equals("exp"))?.Value;
-				authenticationState = new AuthenticationState(user);
+				if (!string.IsNullOrWhiteSpace(exp) && long.TryParse(exp, out var unixTimeSeconds))
+				{
+					var expiresAt = DateTimeOffset.FromUnixTimeSeconds(unixTimeSeconds);
+					Console.WriteLine($"Token expires at {expiresAt}");
+					if (expiresAt > DateTimeOffset.UtcNow)
+						authenticationState = new AuthenticationState(user);
+				}
+				else
+					authenticationState = new AuthenticationState(user);
 			}
 		}
 		catch
@@ -185,114 +302,6 @@ public sealed class JwtAuthenticationStateProvider(AppPublicSettings settings) :
 
 		_authenticationState = authenticationState;
 		return changed;
-	}
-}
-
-/// <summary>
-/// 
-/// </summary>
-public sealed class AppAuthentication : ComponentBase, IDisposable
-{
-	private bool _initialized = false;
-	private Task<AuthenticationState>? _currentAuthenticationStateTask;
-
-	/// <summary>
-	/// The content to which the authentication state should be provided.
-	/// </summary>
-	[Parameter]
-	public RenderFragment? ChildContent { get; set; }
-
-	[Inject]
-	[NotNull]
-	private IJSRuntime? JSRuntime { get; set; }
-
-	[Inject]
-	[NotNull]
-	private I18n? I18n { get; set; }
-
-	[Inject]
-	[NotNull]
-	private MasaBlazor? Masa { get; set; }
-
-	[Inject]
-	[NotNull]
-	private JwtAuthenticationStateProvider? AuthenticationStateProvider { get; set; }
-
-	protected override void OnInitialized()
-	{
-		AuthenticationStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
-		AuthenticationStateProvider.GetLocalStorageItemAsync += GetLocalStorageItemAsync;
-		AuthenticationStateProvider.SetLocalStorageItemAsync += SetLocalStorageItemAsync;
-		AuthenticationStateProvider.RemoveLocalStorageItemAsync += RemoveLocalStorageItemAsync;
-	}
-
-	protected override void BuildRenderTree(RenderTreeBuilder builder)
-	{
-		if (_initialized)
-		{
-			builder.OpenComponent<CascadingValue<Task<AuthenticationState>>>(0);
-			builder.AddComponentParameter(1, nameof(CascadingValue<Task<AuthenticationState>>.Value), _currentAuthenticationStateTask);
-			builder.AddComponentParameter(2, nameof(CascadingValue<Task<AuthenticationState>>.ChildContent), ChildContent);
-			builder.CloseComponent();
-		}
-	}
-
-	protected override async Task OnAfterRenderAsync(bool firstRender)
-	{
-		if (firstRender)
-		{
-			await AuthenticationStateProvider.ReadJwtTokenAsync(false);
-			_currentAuthenticationStateTask = AuthenticationStateProvider.GetAuthenticationStateAsync();
-			try
-			{
-				var state = await JSRuntime.InvokeAsync<ClientStates>("__yiAbpAppLoader.dirLangIsDark");
-				if (state is not null)
-				{
-					Masa.RTL = state.Dir == "rtl";
-					Masa.SetTheme(state.IsDark);
-					//I18n.SetCulture(CultureInfo.GetCultureInfo(state.Lang));
-				}
-			}
-			catch { }
-
-			_initialized = true;
-			StateHasChanged();
-		}
-		else if (_initialized)
-		{
-			try
-			{
-				await Task.Delay(5000);
-				await JSRuntime.InvokeVoidAsync("__yiAbpAppLoader.loaded");
-			}
-			catch { }
-		}
-	}
-
-	private void OnAuthenticationStateChanged(Task<AuthenticationState> newAuthStateTask)
-	{
-		_ = InvokeAsync(() =>
-		{
-			_currentAuthenticationStateTask = newAuthStateTask;
-			StateHasChanged();
-		});
-	}
-
-	private ValueTask<string?> GetLocalStorageItemAsync(string key)
-		=> JSRuntime.InvokeAsync<string?>("localStorage.getItem", key);
-
-	private ValueTask SetLocalStorageItemAsync(string key, string data)
-		=> JSRuntime.InvokeVoidAsync("localStorage.setItem", key, data);
-
-	private ValueTask RemoveLocalStorageItemAsync(string key)
-		=> JSRuntime.InvokeVoidAsync("localStorage.removeItem", key);
-
-	void IDisposable.Dispose()
-	{
-		AuthenticationStateProvider.AuthenticationStateChanged -= OnAuthenticationStateChanged;
-		AuthenticationStateProvider.GetLocalStorageItemAsync -= GetLocalStorageItemAsync;
-		AuthenticationStateProvider.SetLocalStorageItemAsync -= SetLocalStorageItemAsync;
-		AuthenticationStateProvider.RemoveLocalStorageItemAsync -= RemoveLocalStorageItemAsync;
 	}
 }
 

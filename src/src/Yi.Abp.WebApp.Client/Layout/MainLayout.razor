@@ -1,19 +1,12 @@
 ﻿@inherits LayoutComponentBase
 
 <MApp>
-    <AuthorizeView>
-        <Authorized>
-            <NavMenu />
-            <MMain>
-                <MContainer Fluid>
-                    @Body
-                </MContainer>
-            </MMain>
-        </Authorized>
-        <NotAuthorized>
+    <NavMenu />
+    <MMain>
+        <MContainer Fluid>
             @Body
-        </NotAuthorized>
-    </AuthorizeView>
+        </MContainer>
+    </MMain>
 </MApp>
 
 <div id="blazor-error-ui" data-nosnippet>

@@ -4,6 +4,8 @@
 @using Yi.Framework.TenantManagement.Application.Contracts
 
 @inherits YiAbpPageBase
+@attribute [AllowAnonymous]
+
 @inject JwtAuthenticationStateProvider provider
 @inject ApiCaller<ITenantService> tenantCaller
 @inject ApiCaller<IAccountService> accountCaller
