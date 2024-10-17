@@ -36,7 +36,7 @@
 * 注意：前后端分离模式，必须同时启动Admin.NET.Web.Entry(api)、Admin.NET.Web.Hybrid(app host) 2个项目
 <table>
     <tr>
-        <td><img src="https://gitee.com/devhxj/admin.net.blazor/raw/dev-EnjoyBlazor/doc/img/0.png"/></td>
+        <td><img src="https://gitee.com/devhxj/yi-abp-masa-blazor-admin/raw/master/img/login.png"/></td>
     </tr>
 </table>
 
@@ -77,12 +77,7 @@
 
 <table>
     <tr>
-        <td><img src="https://gitee.com/devhxj/admin.net.blazor/raw/dev-EnjoyBlazor/doc/img/1.png"/></td>
-        <td><img src="https://gitee.com/devhxj/admin.net.blazor/raw/dev-EnjoyBlazor/doc/img/2.png"/></td>
-    </tr>
-    <tr>
-        <td><img src="https://gitee.com/devhxj/admin.net.blazor/raw/dev-EnjoyBlazor/doc/img/3.png"/></td>
-        <td><img src="https://gitee.com/devhxj/admin.net.blazor/raw/dev-EnjoyBlazor/doc/img/4.png"/></td>
+        <td><img src="https://gitee.com/devhxj/yi-abp-masa-blazor-admin/raw/master/img/login.png"/></td>
     </tr>
 </table>
 
