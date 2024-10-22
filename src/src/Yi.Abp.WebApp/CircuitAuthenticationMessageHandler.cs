@@ -26,16 +26,21 @@ public sealed class CircuitAuthenticationMessageHandler(CircuitServicesAccessor 
 			try
 			{
 				if (accessTokens.Contains("invalid_token"))
-					await provider.RemoveJwtTokenAsync(true);
+					await provider.RemoveJwtTokenAndNotifyAsync(true);
 				else
 				{
 					var accessToken = accessTokens.FirstOrDefault();
 					string? refreshToken = null;
-					var expiresAt = JwtTokenData.GetJwtExpiresAt(accessToken);
+					var expiresAt = GlobalConst.GetJwtExpiresAt(accessToken);
 					if (response.Headers.TryGetValues("x-access-token", out var refreshTokens))
 						refreshToken = refreshTokens.FirstOrDefault();
 
-					await provider.UpdateJwtTokenAsync(new(accessToken, refreshToken, expiresAt), true);
+					await provider.UpdateJwtTokenAndNotifyAsync(new(
+						accessToken,
+						refreshToken,
+						expiresAt,
+						provider.JwtToken?.LoginName,
+						provider.JwtToken?.Password), true);
 				}
 			}
 			catch { }

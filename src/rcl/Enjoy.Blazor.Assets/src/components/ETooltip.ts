@@ -33,12 +33,12 @@ export default class ETooltip extends EElement {
   }
 
   .tooltip {
-    --arrow-size: var(--sl-tooltip-arrow-size);
-    --arrow-color: var(--sl-tooltip-background-color);
+    --arrow-size: var(--e-tooltip-arrow-size);
+    --arrow-color: var(--e-tooltip-background-color);
   }
 
   .tooltip::part(popup) {
-    z-index: var(--sl-z-index-tooltip);
+    z-index: var(--e-z-index-tooltip);
   }
 
   .tooltip[placement^='top']::part(popup) {
@@ -61,16 +61,16 @@ export default class ETooltip extends EElement {
     display: block;
     width: max-content;
     max-width: var(--max-width);
-    border-radius: var(--sl-tooltip-border-radius);
-    background-color: var(--sl-tooltip-background-color);
-    font-family: var(--sl-tooltip-font-family);
-    font-size: var(--sl-tooltip-font-size);
-    font-weight: var(--sl-tooltip-font-weight);
-    line-height: var(--sl-tooltip-line-height);
+    border-radius: var(--e-tooltip-border-radius);
+    background-color: var(--e-tooltip-background-color);
+    font-family: var(--e-tooltip-font-family);
+    font-size: var(--e-tooltip-font-size);
+    font-weight: var(--e-tooltip-font-weight);
+    line-height: var(--e-tooltip-line-height);
     text-align: start;
     white-space: normal;
-    color: var(--sl-tooltip-color);
-    padding: var(--sl-tooltip-padding);
+    color: var(--e-tooltip-color);
+    padding: var(--e-tooltip-padding);
     pointer-events: none;
     user-select: none;
     -webkit-user-select: none;
@@ -282,12 +282,12 @@ export default class ETooltip extends EElement {
     //
     // NOTE: Tooltip is a bit unique in that we're using aria-live instead of aria-labelledby to trick screen readers into
     // announcing the content. It works really well, but it violates an accessibility rule. We're also adding the
-    // aria-describedby attribute to a slot, which is required by <sl-popup> to correctly locate the first assigned
+    // aria-describedby attribute to a slot, which is required by <e-popup> to correctly locate the first assigned
     // element, otherwise positioning is incorrect.
     //
     render() {
         return html`
-      <sl-popup
+      <e-popup
         part="base"
         exportparts="
           popup:base__popup,

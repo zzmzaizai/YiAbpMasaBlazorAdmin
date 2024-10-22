@@ -61,7 +61,44 @@ type GetCustomEventType<T> = T extends keyof GlobalEventHandlersEventMap
 // `keyof ValidEventTypeMap` is equivalent to `keyof GlobalEventHandlersEventMap` but gives a nicer error message
 type ValidEventTypeMap = EventTypesWithRequiredDetail | EventTypesWithoutRequiredDetail;
 
-export default class EElement extends LitElement {
+let autoId = 0;
+export default abstract class EElement extends LitElement {
+    __id?: string;
+    _getRealDomRef?: () => HTMLElement;
+    _eventRegistry: Map<string, Array<(param: any) => any>> = new Map();
+
+    get _id() {
+        if (!this.__id) {
+            this.__id = `ewc_${++autoId}`;
+        }
+
+        return this.__id;
+    }
+
+    get isEElement(): boolean {
+        return true;
+    }
+
+    getDomRef(): HTMLElement | undefined {
+        // If a component set _getRealDomRef to its children, use the return value of this function
+        if (typeof this._getRealDomRef === "function") {
+            return this._getRealDomRef();
+        }
+
+        if (!this.shadowRoot || this.shadowRoot.children.length === 0) {
+            return;
+        }
+
+        return this.shadowRoot.children[0] as HTMLElement;
+    }
+
+    getFocusDomRef(): HTMLElement | undefined {
+        const domRef = this.getDomRef();
+        if (domRef) {
+            const focusRef = domRef.querySelector("[data-sap-focus-ref]") as HTMLElement;
+            return focusRef || domRef;
+        }
+    }
 
     /** Emits a custom event with more convenient defaults. */
     emit<T extends string & keyof EventTypesWithoutRequiredDetail>(name: EventTypeDoesNotRequireDetail<T>, options?: MEventInit<T> | undefined): GetCustomEventType<T>;
@@ -83,8 +120,6 @@ export default class EElement extends LitElement {
 
     static dependencies: Record<string, typeof EElement> = {};
 
-    /*static shadowRootOptions: ShadowRootInit = { mode: 'closed' };*/
-
     constructor() {
         super();
         Object.entries((this.constructor as typeof EElement).dependencies).forEach(([name, component]) => {
@@ -92,3 +127,14 @@ export default class EElement extends LitElement {
         });
     }
 }
+
+/**
+* Always use duck-typing to cover all runtimes on the page.
+*/
+const instanceOfEElement = (object: any): object is EElement => {
+    return "isEElement" in object;
+};
+
+export {
+    instanceOfEElement,
+};

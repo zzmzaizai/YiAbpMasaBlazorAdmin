@@ -47,3 +47,21 @@ interface CustomEventTypeOptions {
     browserEventName: string
     createEventArgs: (event: any) => any
 }
+
+interface ITabbable {
+    id: string,
+    forcedTabIndex?: string,
+}
+
+type NavigationMode = "Auto" | "Vertical" | "Horizontal" | "Paging";
+type ItemNavigationBehavior = "Static" | "Cyclic";
+
+type ItemNavigationOptions = {
+    currentIndex?: number,
+    navigationMode?: NavigationMode,
+    rowSize?: number
+    skipItemsSize?: number,
+    behavior?: ItemNavigationBehavior,
+    getItemsCallback: () => Array<ITabbable>,
+    affectedPropertiesNames?: Array<string>,
+};

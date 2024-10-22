@@ -74,10 +74,9 @@ export function afterStarted(blazor: Blazor, mode: string) {
         return -1;
     }
 
-    let link = document.head.querySelector('#EnjoyBlazorCss') as HTMLLinkElement | null
-    if (!link) {
-        link = document.createElement('link')
-        link.id = 'EnjoyBlazorCss'
+    if (!document.head.querySelector('#enjoy-blazor-style')) {
+        const link = document.createElement('link')
+        link.id = 'enjoy-blazor-style'
         link.rel = 'stylesheet'
         link.href = '_content/Enjoy.Blazor/all.css'
         document.head.insertAdjacentElement('beforeend', link)

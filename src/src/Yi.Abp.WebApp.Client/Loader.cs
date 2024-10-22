@@ -39,23 +39,27 @@ public sealed class Loader : IComponent
 		builder.OpenElement(7, "script");
 		builder.AddAttribute(8, "type", "text/javascript");
 		builder.AddContent(9, new MarkupString(@$"
-__yiAbpAppLoader = {{
+console.info(`${{new Date().toLocaleString()}}:loader start`)
+YiAbpWebApp = {{
 	name: '{name}',
 	ver: '{Settings.Ver}',
+	setting:function(){{
+		try {{
+			const json = localStorage.getItem('{name}-setting');
+			return json ? JSON.parse(json) : {{}};
+		}} catch (e) {{
+			return {{}};
+		}}
+	}},
 	loading:function(){{
 		const dark = 'theme--dark'
 			,light = 'theme--light'
 			,styleName = '{name}-loader-style'
 			,templateName = '{name}-loader-template'
 			,themeMedia = window.matchMedia('(prefers-color-scheme: dark)')
-			,dir = localStorage.getItem('{name}-dir')
-			,lang = localStorage.getItem('{name}-lang')
-			,theme = localStorage.getItem('{name}-theme')
-			,ver = localStorage.getItem('{name}-ver')
-			,_dir = '{Settings.Dir}'
-			,_lang = '{Settings.Lang}'
-			,_colorScheme = '{Settings.ColorScheme}'
-			,_ver = '{Settings.Ver}';
+			,client = YiAbpWebApp.setting()
+			,server = {{dir:'{Settings.Dir}',lang:'{Settings.Lang}',colorScheme:'{Settings.ColorScheme}',ver:'{Settings.Ver}'}};
+
 		if (!document.head.querySelector(styleName)){{
 			const style = document.createElement('style');
 			style.id = styleName;
@@ -67,7 +71,8 @@ __yiAbpAppLoader = {{
 				left: 0;
 				right: 0;
 				bottom: 0;		
-				transition: opacity .5s linear;
+				opacity: 1;
+				transition: opacity 1s ease-in-out;
 				z-index: 9999;
 				display: flex;
 				flex-flow: column;
@@ -94,34 +99,35 @@ __yiAbpAppLoader = {{
 		
 			document.head.insertAdjacentElement('beforeend', style);
 		}}
-		if (lang)
-			document.documentElement.lang = lang;
-		else if(_lang){{
-			document.documentElement.lang = _lang;
-			localStorage.setItem('{name}-lang',_lang);
+		if (client.lang)
+			document.documentElement.lang = client.lang;
+		else if(server.lang){{
+			document.documentElement.lang = server.lang;
+			client.lang = server.lang;
 		}}
-		if (dir === 'rtl'|| dir === 'ltr')
-			document.documentElement.dir = dir;
-		else if(_dir === 'rtl'|| _dir === 'ltr'){{
-			document.documentElement.dir = _dir;
-			localStorage.setItem('{name}-dir',_dir);
+		if (client.dir === 'rtl'|| client.dir === 'ltr')
+			document.documentElement.dir = client.dir;
+		else if(server.dir === 'rtl'|| server.dir === 'ltr'){{
+			document.documentElement.dir = server.dir;
+			client.dir = server.dir;
 		}}
+
 		document.body.classList.remove(light);
 		document.body.classList.remove(dark);
-		if (theme)
-			document.body.classList.add(theme);
-		else if(_colorScheme === 'dark'|| _colorScheme === 'light'){{
-			const _theme = _colorScheme === 'dark'? dark: light;
-			localStorage.setItem('{name}-theme',_theme);
+		if (client.colorScheme=== 'dark'|| client.colorScheme === 'light')
+			document.body.classList.add(`theme--${{client.colorScheme}}`);
+		else if(server.colorScheme === 'dark'|| server.colorScheme === 'light'){{
+			document.body.classList.add(`theme--${{server.colorScheme}}`);
+			client.colorScheme = server.colorScheme;
 		}}
-		else {{
-			if (themeMedia.matches)
-				document.body.classList.add(dark);
-			else 
-				document.body.classList.add(light);
-		}}
+		else if (themeMedia.matches)
+			document.body.classList.add(dark);
+		else 
+			document.body.classList.add(light);
+
 		themeMedia.addListener(e => {{
-			if (localStorage.getItem('{name}-theme'))
+			const v = YiAbpWebApp.setting()
+			if (!v.colorScheme)
 				return;
 			document.body.classList.remove(light);
 			document.body.classList.remove(dark);
@@ -131,26 +137,28 @@ __yiAbpAppLoader = {{
 				document.body.classList.add(light);
 		}});
 
-		if(!ver|| _ver !== '{Settings.Ver}'){{
-			localStorage.setItem('{name}-ver',_ver);
-			const template = document.getElementById(templateName);
-			template.after(template.content.cloneNode(true));
-		}}
+		localStorage.setItem('{name}-setting',JSON.stringify(client));
+		const template = document.getElementById(templateName);
+		template.after(template.content.cloneNode(true));
 	}},
 	dirLangIsDark: function(){{
-		const theme = localStorage.getItem('{name}-theme');
+		const v = YiAbpWebApp.setting();
+	    const isDark = !v.colorScheme && window.matchMedia('(prefers-color-scheme: dark)').matches;
 		return {{
-			dir:localStorage.getItem('{name}-dir'), 
-			lang:localStorage.getItem('{name}-lang'), 
-			isDark:(theme && theme === 'theme--dark')||(!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)
+			dir:v.dir, 
+			lang:v.lang, 
+			isDark:(v.colorScheme === 'dark')||(!v.colorScheme && window.matchMedia('(prefers-color-scheme: dark)').matches)
 		}};
 	}},
 	loaded: function(){{
 		const loader = document.getElementById('{name}-loader');
-		if (loader)loader.remove();
+		if (loader){{
+			loader.addEventListener('transitionend', e=>e.target.remove());
+			loader.style.opacity= 0;
+		}}
 	}}
 }};
-__yiAbpAppLoader.loading();"));
+YiAbpWebApp.loading();"));
 		builder.CloseElement();
 	}
 

@@ -1,6 +1,8 @@
+using EasilyNET.Security;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server.Circuits;
 using Microsoft.AspNetCore.Mvc;
+using System.Text;
 using Volo.Abp;
 using Volo.Abp.AspNetCore.Serilog;
 using Volo.Abp.Autofac;
@@ -67,7 +69,7 @@ public class YiAbpWebAppModule : AbpModule
         context
             .Services
             .AddAuthorization()
-            .AddTransient<AnonymousHandler>()
+            .AddSingleton<AnonymousHandler>()
             .AddScoped<JwtAuthenticationStateProvider>()
             .AddScoped<AuthenticationStateProvider>(x => x.GetRequiredService<JwtAuthenticationStateProvider>())
             .AddScoped<CircuitAuthenticationMessageHandler>()
@@ -122,7 +124,6 @@ public class YiAbpWebAppModule : AbpModule
 
 		app.MapGet($"/{nameof(AppPublicSettings)}", static async (HttpContext context, [FromServices] AppPublicSettings settings) =>
 		{
-			context.Response.ContentType = "application/json";
 			await context.Response.WriteAsJsonAsync(settings);
 		});
 	}

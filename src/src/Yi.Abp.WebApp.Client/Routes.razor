@@ -1,5 +1,8 @@
 ﻿<AppAuthentication>
 	<Router AppAssembly="@typeof(Routes).Assembly">
+		<Navigating>
+			Navigating
+		</Navigating>
 		<Found Context="routeData">
 			<AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(Layout.MainLayout)">
 				<NotAuthorized>
@@ -12,6 +15,9 @@
 						<RedirectToLogin />
 					}
 				</NotAuthorized>
+				<Authorizing>
+					Authorizing
+				</Authorizing>
 			</AuthorizeRouteView>
 		</Found>
 		<NotFound>

@@ -14,7 +14,7 @@
 @inject MasaBlazor masa
 
 <div class="min-h-screen flex justify-center">
-    <MSheet Class="max-w-screen-xl m-0 sm:m-10 shadow sm:rounded-lg flex justify-center flex-1">
+    <MSheet Elevation="2" Class="max-w-screen-xl m-0 sm:m-10 shadow sm:rounded-lg flex justify-center flex-1">
         <MSheet Elevation="6" Class="lg:w-1/2 p-6 sm:p-12 relative">
             <div>
                 <img src="https://cdn.masastack.com/images/logo-h-en.png" class="w-32 mx-auto" />
@@ -26,7 +26,7 @@
                 </h1>
                 <div class="w-full flex-1 mt-8">
 
-                    <MForm Model="@_loginInputVo" Class="mx-auto max-w-xs" OnValidSubmit="LoginUser" ValidateOn="ValidateOn.Input">
+                    <MForm Model="@_loginInputVo" Class="mx-auto max-w-xs" OnValidSubmit="LoginUser" ValidateOn="ValidateOn.Submit">
                         <MTextField @bind-Value="@_loginInputVo.UserName"
                                     PrependInnerIcon="mdi-account"
                                     ValidateOnBlur
@@ -71,7 +71,7 @@
                                  PersistentHint
                                  SingleLine />
 
-                        <MCheckbox TValue="bool" class="mr-1 checked:bg-purple-700" Label="记住密码" />
+                        <MCheckbox @bind-Value="@_rememberMe" class="mr-1 checked:bg-purple-700" Label="记住密码" />
 
                         <MButton Loading="@_isLoading" Type="submit" Class="mt-5 tracking-wide font-semibold bg-indigo-500 text-gray-100 w-full py-4 rounded-lg hover:bg-indigo-700 transition-all duration-300 ease-in-out flex items-center justify-center focus:shadow-outline focus:outline-none">登录</MButton>
                     </MForm>
@@ -164,16 +164,11 @@
 
 @code {
     private bool _isLoading;
+    private bool _rememberMe = true;
     private string? _captchaImage;
     private List<TenantSelectOutputDto> _tenants = [];
     private CaptchaImageDto? _captchaImageDto;
-    private LoginInputVo _loginInputVo = new()
-        {
-            UserName = "cc",
-            Password = "123456",
-            Code = string.Empty,
-            Uuid = string.Empty
-        };
+    private LoginInputVo _loginInputVo = new();
 
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }
@@ -190,6 +185,14 @@
 
     protected override async Task OnInitializedAsync()
     {
+        if (provider.JwtToken is not null)
+        {
+            if (!string.IsNullOrEmpty(provider.JwtToken.LoginName))
+                _loginInputVo.UserName = provider.JwtToken.LoginName;
+
+            if (GlobalConst.SM4DecryptECB(provider.Settings.HexSM4Key, provider.JwtToken.Password, out var password))
+                _loginInputVo.Password = password!;
+        }
         _tenants = (await tenantCaller.CallAsync(x => x.GetSelectAsync(),[], true)).Data;
         await RefreshCaptchaImageAsync();
     }
@@ -202,9 +205,21 @@
             var loginResult = await accountCaller.CallAsync(x => x.PostLoginAsync(_loginInputVo), true);
             if (loginResult.IsSuccess)
             {
-                var expiresAt = JwtTokenData.GetJwtExpiresAt(loginResult.Data!.Token);
-                await provider.UpdateJwtTokenAsync(new(loginResult.Data.Token, loginResult.Data.RefreshToken, expiresAt), false);
-                redirect.NavigateTo(ReturnUrl ?? "/", true);
+                string? userName = null, password = null;
+                if (_rememberMe)
+                {
+                    userName = _loginInputVo.UserName;
+                    GlobalConst.SM4EncryptECB(provider.Settings.HexSM4Key, _loginInputVo.Password, out password);
+                }
+
+                var tokenData = new JwtTokenData(
+                    loginResult.Data!.Token,
+                    loginResult.Data.RefreshToken,
+                    GlobalConst.GetJwtExpiresAt(loginResult.Data.Token),
+                    userName, password);
+
+                await provider.UpdateJwtTokenAndNotifyAsync(tokenData, false);
+                redirect.NavigateTo(ReturnUrl ?? "/", false);
             }
             else
                 await RefreshCaptchaImageAsync();

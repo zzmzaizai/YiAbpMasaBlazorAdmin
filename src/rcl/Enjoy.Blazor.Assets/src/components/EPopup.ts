@@ -38,7 +38,7 @@ export default class EPopup extends EElement {
         display: none !important;
     }
     :host {
-        --arrow-color: var(--sl-color-neutral-1000);
+        --arrow-color: var(--e-color-neutral-1000);
         --arrow-size: 6px;
 
         /*
@@ -82,7 +82,7 @@ export default class EPopup extends EElement {
 
   .popup-hover-bridge {
     position: fixed;
-    z-index: calc(var(--sl-z-index-dropdown) - 1);
+    z-index: calc(var(--e-z-index-dropdown) - 1);
     top: 0;
     right: 0;
     bottom: 0;

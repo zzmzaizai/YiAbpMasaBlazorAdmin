@@ -18,12 +18,17 @@ try
 {
 	Log.Information("Starting web host.");
 	var builder = WebApplication.CreateBuilder(args);
-	var setting = builder.Configuration.GetSection("WebApp").Get<AppPublicSettings>()
-		?? throw new Exception("WebApp Configuration not found");
+	var privateSettings = builder.Configuration.GetSection("Private").Get<AppPrivateSettings>()
+		?? throw new Exception("Private Configuration not found");
+	var publicSettings = builder.Configuration.GetSection("Public").Get<AppPublicSettings>()
+		?? throw new Exception("Public Configuration not found");
+
+	System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
 
 	builder.Host.UseAutofac().UseSerilog();
-	builder.Services.AddSingleton(setting);
-	builder.WebHost.UseUrls(setting.SelfUrl);
+	builder.Services.AddSingleton(privateSettings);
+	builder.Services.AddSingleton(publicSettings);
+	builder.WebHost.UseUrls(publicSettings.SelfUrl);
 
 	await builder.AddApplicationAsync<YiAbpWebAppModule>();
 

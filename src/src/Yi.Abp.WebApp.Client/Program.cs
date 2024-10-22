@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using System.Runtime.CompilerServices;
 using Yi.Abp.WebApp.Client;
 
+Console.WriteLine($"{DateTime.Now:yyyy/MM/dd HH:mm:ss.fff}:WebAssemblyHostBuilder start.");
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.Services.AddMasaBlazor();
 
@@ -34,4 +35,5 @@ var application = await builder.Services.AddApplicationAsync<YiAbpWebAppClientMo
 
 var host = builder.Build();
 await application.InitializeAsync(host.Services);
+Console.WriteLine($"{DateTime.Now:yyyy/MM/dd HH:mm:ss.fff}:WebAssemblyHostBuilder inited.");
 await host.RunAsync();
