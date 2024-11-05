@@ -4,7 +4,7 @@
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <ScopedCssEnabled>false</ScopedCssEnabled>      
+    <ScopedCssEnabled>true</ScopedCssEnabled>      
   </PropertyGroup>
 
   <ItemGroup>
@@ -12,9 +12,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="AspNetCore.SassCompiler" Version="1.80.2" />
+    <PackageReference Include="AspNetCore.SassCompiler" Version="1.80.5" />
     <PackageReference Include="BuildBundlerMinifierPlus" Version="5.3.0" />
-    <PackageReference Include="Masa.Blazor" Version="1.7.5" />
+    <PackageReference Include="Masa.Blazor" Version="1.7.8" />
     <PackageReference Include="Microsoft.AspNetCore.Components" Version="9.0.0-rc.2.24474.3" />
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="9.0.0-rc.2.24474.3" />
     <PackageReference Include="shortid" Version="4.0.0" />

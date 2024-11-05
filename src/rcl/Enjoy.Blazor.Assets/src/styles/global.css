@@ -1,4 +1,34 @@
-﻿:root {
+﻿:root{
+    --e-z-index-tooltip: 1000;
+    --e-z-index-dropdown: 900;
+    --e-color-neutral-0: hsl(0, 0%, 100%);
+    --e-color-neutral-50: hsl(0 0% 97.5%);
+    --e-color-neutral-100: hsl(240 4.8% 95.9%);
+    --e-color-neutral-200: hsl(240 5.9% 90%);
+    --e-color-neutral-300: hsl(240 4.9% 83.9%);
+    --e-color-neutral-400: hsl(240 5% 64.9%);
+    --e-color-neutral-500: hsl(240 3.8% 46.1%);
+    --e-color-neutral-600: hsl(240 5.2% 33.9%);
+    --e-color-neutral-700: hsl(240 5.3% 26.1%);
+    --e-color-neutral-800: hsl(240 3.7% 15.9%);
+    --e-color-neutral-900: hsl(240 5.9% 10%);
+    --e-color-neutral-950: hsl(240 7.3% 8%);
+    --e-color-neutral-1000: hsl(0, 0%, 0%);
+    --e-color-primary-600: hsl(200.4 98% 39.4%);
+    --e-color-primary-700: hsl(201.3 96.3% 32.2%);
+    --e-color-primary: #C5C0FF;
+    --e-font-color: #121212;
+    --e-font: Helvetica, Tahoma, Arial, "PingFang SC", "Hiragino Sans GB", "Heiti SC", "Microsoft YaHei", "WenQuanYi Micro Hei";
+    --e-font-size: 1rem;
+    --e-font-weight: 500;
+    --e-line-height: 1.2;
+    --e-icon-font-size: 1.5rem;
+
+    --e-menu-item__active-color: #4f33ff;
+    --e-menu-item__hover-opacity: .04;
+    --e-menu-item__active-opacity: .12;
+    --e-menu-item__focus-opacity: .16;
+
     --e-dg__border-width: .0625rem;
     --e-dg__border-color: #e5e5e5;
     --e-dg__background: #fff;
@@ -22,9 +52,32 @@
     font-style: normal;
 }
 
+.e-side-nav-menu.theme--dark {
+    --e-color-neutral-0: hsl(240, 5.9%, 11%);
+    --e-color-neutral-50: hsl(240 5.1% 15%);
+    --e-color-neutral-100: hsl(240 5.7% 18.2%);
+    --e-color-neutral-200: hsl(240 4.6% 22%);
+    --e-color-neutral-300: hsl(240 5% 27.6%);
+    --e-color-neutral-400: hsl(240 5% 35.5%);
+    --e-color-neutral-500: hsl(240 3.7% 44%);
+    --e-color-neutral-600: hsl(240 5.3% 58%);
+    --e-color-neutral-700: hsl(240 5.6% 73%);
+    --e-color-neutral-800: hsl(240 7.3% 84%);
+    --e-color-neutral-900: hsl(240 9.1% 91.8%);
+    --e-color-neutral-950: hsl(0 0% 95%);
+    --e-color-neutral-1000: hsl(0, 0%, 100%);
+    --e-color-primary-600: hsl(198.7 97.9% 57.2%);
+    --e-color-primary-700: hsl(198.7 100% 70.5%);
+    --e-font-color: #fff;
+    --e-menu-item__active-color: #C5C0FF;
+    --e-menu-item__hover-opacity: .08;
+    --e-menu-item__active-opacity: .24;
+    --e-menu-item__focus-opacity: .32;
+}
+
 e-dg.theme--dark {
     --e-dg__color: #eaecee;
-    --e-dg__border-color: rgba(255,255,255,.12);/*#2e3742;*/
+    --e-dg__border-color: rgba(255,255,255,.12); /*#2e3742;*/
     --e-dg__background: #1e1e1e; /*#1d232a;*/
     --e-dg__header-background: #1e1e1e; /*#1d232a;*/
     --e-dg__header-border-color: #768ea5;
@@ -33,37 +86,46 @@ e-dg.theme--dark {
     --e-dg__selection-background: #1d2d3e;
     --e-dg__hover-selection-background: #223548;
 }
+
 e-dg.dense {
     --e-dg__cell-height: 2rem;
 }
+
 e-dg.reordering [data-effect="reorder"],
 e-dg.grouping [data-effect="group"] {
     background-image: radial-gradient(circle at 50% 50%, var(--e-dg__active-color) 1px, var(--e-dg__header-background) 1px);
     background-size: 15px 15px;
     background-repeat: repeat;
 }
+
 e-dgrow.editing > e-dgrow-cell > e-dgcheckbox {
     display: none !important;
 }
+
 e-dgrow[indeterminate] > e-dgrow-cell > e-dgcheckbox:before,
 e-dgbody[indeterminate] > e-dghead > e-dgheader-cell > e-dgcheckbox:before {
     content: '\e902';
 }
+
 e-dgrow[selected] > e-dgrow-cell > e-dgcheckbox:before,
 e-dgbody[selected] > e-dghead > e-dgheader-cell > e-dgcheckbox:before {
     content: '\e900' !important;
 }
+
 e-dgrow[indeterminate] > e-dgrow-cell,
 e-dgrow[selected] > e-dgrow-cell {
     background-color: var(--e-dg__selection-background);
 }
+
 e-dgrow:active > e-dgrow-cell {
     background-color: var(--e-dg__active-background);
 }
+
 @media (hover: hover) {
     e-dgrow:hover > e-dgrow-cell {
         background-color: var(--e-dg__hover-background);
     }
+
     e-dgrow[indeterminate]:hover > e-dgrow-cell,
     e-dgrow[selected]:hover > e-dgrow-cell {
         background-color: var(--e-dg__hover-selection-background);
@@ -82,7 +144,7 @@ e-dgrow:active > e-dgrow-cell {
     text-overflow: ellipsis !important
 }
 
-[data-effect="reorder"].overed, 
+[data-effect="reorder"].overed,
 [data-effect="group"].overed {
     background-color: var(--e-dg__active-color) !important;
     background-image: none !important;
@@ -207,4 +269,3 @@ e-dgrow:active > e-dgrow-cell {
     .blazor-error-boundary::after {
         content: "An error has occurred."
     }
-

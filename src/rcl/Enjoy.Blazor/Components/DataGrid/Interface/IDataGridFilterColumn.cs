@@ -17,9 +17,9 @@ public interface IDataGridFilterColumn
 
     LogicalOperator GetLogical();
 
-    IList<SelectItem<ComparisonOperator>> GetComparisons(Func<string, string> i18nT);
+    IList<DataNode<ComparisonOperator>> GetComparisons(Func<string, string> i18nT);
 
-    IList<SelectItem<string?>> GetBoolOrEnumPropertyItems(Func<string, string> i18nT);
+    IList<DataNode<string?>> GetBoolOrEnumPropertyItems(Func<string, string> i18nT);
 
     Task ApplyFilterAsync(bool clear);
 }

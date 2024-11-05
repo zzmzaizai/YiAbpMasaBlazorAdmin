@@ -78,6 +78,7 @@ YiAbpWebApp = {{
 				flex-flow: column;
 				justify-content: center;
 				align-items: center;
+				transform: translateZ(0);
 			}}
 			.{name}-content{{
 				width: 64px;
@@ -88,11 +89,12 @@ YiAbpWebApp = {{
 				background-size: 16px 16px;
 				background-position: left top , left bottom , right top , right bottom;
 				animation: {name}-rotate 1s linear infinite;
+				transform: translateZ(0);
 			}}
 			@keyframes {name}-rotate{{
-				0% {{width: 64px;height: 64px;transform: rotate(0deg)}}
-				50% {{width: 30px;height: 30px;transform: rotate(180deg)}}
-				100% {{width: 64px;height: 64px;transform: rotate(360deg)}}
+				0% {{transform: rotate(0deg) scale(1)}}
+				50% {{transform: rotate(180deg) scale(0.3)}}
+				100% {{transform: rotate(360deg) scale(1)}}
 			}}
 			body.theme--dark #{name}-loader{{color-scheme: dark;background-color: black;}}
 			@media (prefers-color-scheme: dark) {{body:not(.theme--light) #{name}-loader{{color-scheme: dark;background-color: black;}}}}`;

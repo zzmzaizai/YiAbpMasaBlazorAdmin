@@ -2,6 +2,13 @@ import viteCompression from 'vite-plugin-compression'
 
 export default () => {
     return {
+        css: {
+            preprocessorOptions: {
+                scss: {
+                    api: 'modern-compiler'
+                }
+            }
+        },
         plugins: [viteCompression({
             algorithm: 'gzip',
             ext: 'gzip'

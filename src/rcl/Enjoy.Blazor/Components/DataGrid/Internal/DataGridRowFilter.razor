@@ -27,7 +27,7 @@
     else if (Column.IsEnum || Column.IsBool)
     {
         <MSelect TValue="string"
-                    TItem="SelectItem<string>"
+                    TItem="DataNode<string>"
                     TItemValue="string"
                     Value="Filter.GetValue<string?>()"
                     OnChange="HandleOnApply"

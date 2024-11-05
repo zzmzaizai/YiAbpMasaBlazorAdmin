@@ -5,8 +5,14 @@ import './components/EOverlay'
 import './components/EBusy'
 import './components/EDisplay'
 import './components/EAnimation'
+import './components/EResize'
 import './components/EPopup'
 import './components/ETooltip'
+/*import './components/EOutside'*/
+import './components/menu/EMenuItem'
+import './components/menu/EMenu'
+import './components/menu/ETreeMenuItem'
+import './components/menu/ETreeMenu'
 import './components/datagrid/EDG'
 import './components/datagrid/EDGCheckbox'
 import './components/datagrid/EDGBody'
@@ -82,41 +88,51 @@ export function afterStarted(blazor: Blazor, mode: string) {
         document.head.insertAdjacentElement('beforeend', link)
     }
 
-    blazor.registerCustomEventType('postbackdrop', {
-        browserEventName: "drop",
-        createEventArgs: event => {
-            console.info(event)
-            return {
-                tag: event.target.tagName,
-                postback: event.target.getAttribute('postback'),
-                transferText: event.dataTransfer.getData("text/plain")
-            };
-        }
-    });
-    [
-        "mouseover",
-        "mouseout",
-        "mouseleave",
-        "mouseenter",
-        "mousemove",
-        "mousedown",
-        "mouseup",
-        "click",
-        "dblclick",
-        "wheel",
-        "mousewheel",
-        "contextmenu"
-    ].forEach(name =>
-        blazor.registerCustomEventType('postback' + name, {
-            browserEventName: name,
+    //blazor.registerCustomEventType('postbackdrop', {
+    //    browserEventName: "drop",
+    //    createEventArgs: event => {
+    //        console.info(event)
+    //        return {
+    //            tag: event.target.tagName,
+    //            postback: event.target.getAttribute('postback'),
+    //            transferText: event.dataTransfer.getData("text/plain")
+    //        };
+    //    }
+    //});
+    //[
+    //    "mouseover",
+    //    "mouseout",
+    //    "mouseleave",
+    //    "mouseenter",
+    //    "mousemove",
+    //    "mousedown",
+    //    "mouseup",
+    //    "click",
+    //    "dblclick",
+    //    "wheel",
+    //    "mousewheel",
+    //    "contextmenu"
+    //].forEach(name =>
+    //    blazor.registerCustomEventType('postback' + name, {
+    //        browserEventName: name,
+    //        createEventArgs: event => {
+    //            console.info(event)
+    //            return {
+    //                postback: event.target.getAttribute('postback'),
+    //            }
+    //        }
+    //    })
+    //)
+
+    blazor.registerCustomEventType('e_notify', {
+            browserEventName: 'e-notify',
             createEventArgs: event => {
                 console.info(event)
                 return {
-                    postback: event.target.getAttribute('postback'),
+                    notify: event.target.getAttribute('notify'),
                 }
             }
         })
-    )
 
     if (typeof blazor.addEventListener === 'function' && mode === 'web')
         blazor.addEventListener('enhancedload', onEnhancedLoad)

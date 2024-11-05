@@ -22,7 +22,7 @@
             <MCol Cols="3" Class="pr-1">
                 <MSelect TValue="ComparisonOperator" 
                          TItemValue="ComparisonOperator"
-                         TItem="SelectItem<ComparisonOperator>"
+                         TItem="DataNode<ComparisonOperator>"
                          @bind-Value="@item.Comparison"
                          Items="@item.Column.GetComparisons(DataGrid.I18nT)"
                          ItemText="x => x.Name" 
@@ -62,7 +62,7 @@
                 }
                 else if (item.Column.IsBool || item.Column.IsEnum)
                 {
-                    <MSelect TItem="SelectItem<string>" 
+                    <MSelect TItem="DataNode<string>"
                              TValue="string" 
                              TItemValue="string" 
                              Value="item.GetValue<string?>()"

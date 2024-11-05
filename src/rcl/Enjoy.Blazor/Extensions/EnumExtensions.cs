@@ -1,5 +1,4 @@
-﻿using Enjoy.Blazor.Options;
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Reflection;
 
 namespace Enjoy.Blazor.Extensions;
@@ -33,48 +32,48 @@ public static class Enum1Extensions
 		return stringValue;
 	}
 
-	public static IList<SelectItem<TEnum>> ToEnumList<TEnum>(Func<string, string?>? i18nT = null) where TEnum : struct, Enum
+	public static IList<DataNode<TEnum>> ToEnumList<TEnum>(Func<string, string?>? i18nT = null) where TEnum : struct, Enum
 	{
-		var list = new List<SelectItem<TEnum>>();
+		var list = new List<DataNode<TEnum>>();
 		foreach (TEnum value in Enum.GetValues(typeof(TEnum)))
 		{
 			var config = value.ReadAttribute();
 			if (!string.IsNullOrWhiteSpace(config.I18nKey))
 			{
 				var name = i18nT?.Invoke(config.I18nKey) ?? config.DisplayName ?? config.Description ?? value.ToString();
-				list.Add(new SelectItem<TEnum>(name, value, config.Symbol));
+				list.Add(new DataNode<TEnum>(name, value, config.Symbol));
 			}
 			else
 			{
 				var name = config.DisplayName ?? config.Description ?? value.ToString();
-				list.Add(new SelectItem<TEnum>(name, value, config.Symbol));
+				list.Add(new DataNode<TEnum>(name, value, config.Symbol));
 			}
 		}
 		return list;
 	}
 
-	public static IList<SelectItem<TEnum?>> ToEnumListAll<TEnum>(Func<string, string?>? i18nT = null) where TEnum : struct, Enum
+	public static IList<DataNode<TEnum?>> ToEnumListAll<TEnum>(Func<string, string?>? i18nT = null) where TEnum : struct, Enum
 	{
 		var nullableName = i18nT?.Invoke(EnjoyI18nKey.NullText) ?? "---";
-		var list = new List<SelectItem<TEnum?>>() { new(nullableName, null) };
+		var list = new List<DataNode<TEnum?>>() { new(nullableName, null) };
 		foreach (TEnum value in Enum.GetValues(typeof(TEnum)))
 		{
 			var config = value.ReadAttribute();
 			if (!string.IsNullOrWhiteSpace(config.I18nKey))
 			{
 				var name = i18nT?.Invoke(config.I18nKey) ?? config.DisplayName ?? config.Description ?? value.ToString();
-				list.Add(new SelectItem<TEnum?>(name, value, config.Symbol));
+				list.Add(new DataNode<TEnum?>(name, value, config.Symbol));
 			}
 			else
 			{
 				var name = config.DisplayName ?? config.Description ?? value.ToString();
-				list.Add(new SelectItem<TEnum?>(name, value, config.Symbol));
+				list.Add(new DataNode<TEnum?>(name, value, config.Symbol));
 			}
 		}
 		return list;
 	}
 
-	public static IList<SelectItem<bool>> ToBoolList(Func<string, string?>? i18nT = null)
+	public static IList<DataNode<bool>> ToBoolList(Func<string, string?>? i18nT = null)
 	{
 		return
 		[
@@ -83,7 +82,7 @@ public static class Enum1Extensions
 		];
 	}
 
-	public static IList<SelectItem<bool?>> ToBoolListAll(Func<string, string?>? i18nT = null)
+	public static IList<DataNode<bool?>> ToBoolListAll(Func<string, string?>? i18nT = null)
 	{
 		return
 		[
@@ -92,4 +91,10 @@ public static class Enum1Extensions
 			new(i18nT?.Invoke(EnjoyI18nKey.BoolValue_FalseText) ?? "false", false)
 		];
 	}
+
+	public static string? True(this bool? @bool, string? text) => @bool == true ? text : null;
+
+	public static string? False(this bool? @bool, string? text) => @bool == false ? text : null;
+
+	public static string? Case(this bool? @bool, string? trueText,string? falseText) => @bool == true ? trueText : falseText;
 }

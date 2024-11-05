@@ -1,7 +1,7 @@
 ﻿import { arrow, autoUpdate, computePosition, flip, offset, platform, shift, size } from '@floating-ui/dom';
 import { classMap } from 'lit/directives/class-map.js';
 import { html, css } from 'lit';
-import { offsetParent } from 'composed-offset-position';
+import { offsetParent } from '../utilities/composedOffsetPosition.js'
 import { customElement, property, query } from 'lit/decorators.js';
 import EElement from '../internal/EElement.js'
 import type { CSSResultGroup } from 'lit';
@@ -38,7 +38,7 @@ export default class EPopup extends EElement {
         display: none !important;
     }
     :host {
-        --arrow-color: var(--e-color-neutral-1000);
+        --arrow-color: hsl(203.1 80.4% 36.1%);
         --arrow-size: 6px;
 
         /*
@@ -508,6 +508,8 @@ export default class EPopup extends EElement {
 
         // Wait until the new position is drawn before updating the hover bridge, otherwise it can get out of sync
         requestAnimationFrame(() => this.updateHoverBridge());
+
+        this.emit('e-notify');
     }
 
     private updateHoverBridge = () => {

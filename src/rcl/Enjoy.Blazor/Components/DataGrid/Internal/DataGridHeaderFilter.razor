@@ -18,7 +18,7 @@
                         <MCol Cols="12">
                              <MSelect TValue="ComparisonOperator" 
                                       TItemValue="ComparisonOperator" 
-                                      TItem="SelectItem<ComparisonOperator>"
+                                      TItem="DataNode<ComparisonOperator>"
                                       @bind-Value="@Filter1.Comparison"
                                       Items="@Column.GetComparisons(DataGrid.I18nT)"
                                       ItemValue="x => x.Value" 
@@ -43,7 +43,7 @@
                             }
                             else if (Column.IsBool || Column.IsEnum)
                             {
-                                <MSelect TItem="SelectItem<string>" 
+                                <MSelect TItem="DataNode<string>"
                                          TValue="string" 
                                          TItemValue="string"
                                          Value="Filter1.GetValue<string?>()"
@@ -85,7 +85,7 @@
                             }
                         </MCol>
                         <MCol Cols="12">
-                            <MSelect TItem="SelectItem<LogicalOperator>" 
+                            <MSelect TItem="DataNode<LogicalOperator>"
                                      TValue="LogicalOperator" 
                                      TItemValue="LogicalOperator"
                                      Value="Column.GetLogical()" 
@@ -100,9 +100,9 @@
                                      Locale="@Column.GetCultureInfo().Name" />
                         </MCol>
                         <MCol Cols="12">
-                             <MSelect TValue="ComparisonOperator" 
-                                      TItem="SelectItem<ComparisonOperator>" 
-                                      TItemValue="ComparisonOperator"
+                             <MSelect TValue="ComparisonOperator"
+                                     TItem="DataNode<ComparisonOperator>"
+                                     TItemValue="ComparisonOperator"
                                       @bind-Value="@Filter2.Comparison"
                                       Items="@Column.GetComparisons(DataGrid.I18nT)"
                                       ItemValue="x =>x.Value" 
@@ -127,7 +127,7 @@
                             }
                             else if (Column.IsBool || Column.IsEnum)
                             {
-                                <MSelect TItem="SelectItem<string>" 
+                                <MSelect TItem="DataNode<string>"
                                          TValue="string" 
                                          TItemValue="string"
                                          Value="Filter2.GetValue<string?>()"
@@ -218,7 +218,7 @@
         return Column.ApplyFilterAsync(true);
     }
 
-    private IList<SelectItem<LogicalOperator>> GetLogicals() => new List<SelectItem<LogicalOperator>>
+    private IList<DataNode<LogicalOperator>> GetLogicals() => new List<DataNode<LogicalOperator>>
     {
         new(DataGrid.I18nT(EnjoyI18nKey.LogicalOperator_OrText), LogicalOperator.Or),
         new(DataGrid.I18nT(EnjoyI18nKey.LogicalOperator_AndText), LogicalOperator.And),

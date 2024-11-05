@@ -1,0 +1,193 @@
+﻿<CascadingValue Value="IsDark" Name="IsDark">
+    <CascadingValue Value="this" IsFixed>
+        @if (MenuItems?.Count > 0) 
+        {
+            <e-resize class="@ClassValue" style="@Style">
+
+                @if (Mode == SideNavMenuMode.Popup || Mode == SideNavMenuMode.Mixed)
+                {
+                    <div class="e-side-bar">
+                        <nav class="e-side-bar-root">
+
+                            @if(TopBarImage is not null)
+                            {
+                                <div style="padding-inline: 0.5rem;padding-top: 1rem;">
+                                    @TopBarImage
+                                </div>
+
+                                <div role="separator" class="e-side-bar-spacer"></div>
+                            }
+
+                            <div role="menubar" class="e-side-bar-list flexible" aria-orientation="vertical" aria-roledescription="Navigation List Menu Bar">
+                                @foreach (var item in MenuItems)
+                                {
+                                    <div class="e-side-bar-item" desktop="">
+                                        @if (Mode == SideNavMenuMode.Popup && item.Children?.Count > 0)
+                                        {
+                                            <div class="e-side-bar-group expander @item.Selected.True("selected") @item.Expanded.True("expanded no-hover")" 
+                                                 role="menuitemradio" 
+                                                 tabindex="@item.Selected.Case("0","-1")" 
+                                                 aria-checked="@item.Selected"
+                                                 @onclick="@(()=> HandleOnExpanded(item))">
+
+                                                <e-popup placement="right-start" 
+                                                         distance="8" 
+                                                         skidding="-16" 
+                                                         active="@item.Expanded"
+                                                         hover-bridge
+                                                         @onmouseleave="@(()=> item.Expanded= false)">
+                                                    <div slot="anchor" class="e-icon e-side-bar-group-icon">
+                                                        <i class="mdi mdi-24px @item.Value.Icon e-icon-root"></i>
+                                                    </div>
+                                                    <e-menu>
+                                                        @foreach (var subItem in item.Children) 
+                                                        {
+                                                            @RenderPopupMenu(subItem)
+                                                        }
+                                                    </e-menu>
+                                                </e-popup>
+
+                                                <div class="e-side-bar-group-text">@item.Text</div>
+
+                                                <div class="e-icon e-side-bar-toggle-icon">
+                                                    <i class="mdi mdi-arrow-right e-icon-root"></i>
+                                                </div>
+                                            </div>       
+                                        }
+                                        else 
+                                        {
+                                            <div class="e-side-bar-group @item.Selected.True("selected")" 
+                                                 role="menuitemradio" 
+                                                 tabindex="@item.Selected.Case("0","-1")"
+                                                 aria-checked="@item.Selected"
+                                                 @onclick="@(()=> HandleOnClick(item))">
+                                                <div class="e-icon e-side-bar-group-icon">
+                                                    <i class="mdi mdi-24px @item.Value.Icon e-icon-root"></i>
+                                                </div>
+                                                <div class="e-side-bar-group-text">@item.Text</div>
+                                            </div>  
+                                        }
+                                    </div>
+                                }
+                            </div>
+
+                            @if (FixedActions?.Count > 0) 
+                            {
+                                <div role="separator" class="e-side-bar-spacer"></div>
+
+                                <div role="menubar" class="e-side-bar-list fixed" aria-orientation="vertical" aria-roledescription="Navigation List Menu Bar">
+                                    @foreach (var item in FixedActions)
+                                    {
+                                        <div class="e-side-bar-item" desktop="" @onclick="@item.Callback">
+                                            <div class="e-side-bar-group" role="menuitemradio" tabindex="-1" aria-checked="false">
+                                                <div class="e-icon e-side-bar-group-icon">
+                                                    <i class="mdi mdi-24px @item.Icon e-icon-root"></i>
+                                                </div>
+                                                <div class="e-side-bar-group-text">@item.Text</div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </nav>
+                    </div>
+                }
+
+                @if (Mode == SideNavMenuMode.List || Mode == SideNavMenuMode.Mixed)
+                {
+                    <div style="display:flex;flex-direction:column;width:@(MenuWidth)px;">
+
+                        @if (TopMenuContent is not null)
+                        {
+                            <div style="flex-shrink: 0;">
+                                @TopMenuContent(_currentGroup?.Value)
+                            </div>
+
+                            <div role="separator" class="e-side-bar-spacer"></div>
+                        }
+
+                        <div style="overflow:auto;flex: 1 1 auto;">
+                            @if (MenuItems?.Count > 0)
+                            {
+                                @if (Mode == SideNavMenuMode.List)
+                                {
+                                    <e-tree-menu style="--indent-guide-width: 1px;">
+                                        @foreach (var item in MenuItems)
+                                        {
+                                            @RenderListMenu(item)
+                                        }
+                                    </e-tree-menu>
+                                }
+                                else if (Mode == SideNavMenuMode.Mixed && _currentGroup?.Children?.Count > 0)
+                                {
+                                    <e-tree-menu style="--indent-guide-width: 1px;">
+                                        @foreach (var item in _currentGroup.Children)
+                                        {
+                                            @RenderListMenu(item)
+                                        }
+                                    </e-tree-menu>
+                                }
+                            }
+                        </div>
+
+                        @if (Mode == SideNavMenuMode.List && FixedActions?.Count > 0)
+                        {                               
+                            <div role="separator" class="e-side-bar-spacer"></div>
+                            <e-tree-menu>
+                                @foreach (var item in FixedActions)
+                                {
+                                    <e-tree-menu-item @onclick="@item.Callback">
+                                        <i class="mdi @item.Icon mdi-icon" slot="prefix-icon"></i>
+                                        @item.Text
+                                    </e-tree-menu-item>
+                                }
+                            </e-tree-menu>
+                        }         
+                    </div>
+                }
+            </e-resize>
+        }
+    </CascadingValue>
+</CascadingValue>
+
+@code {
+
+    RenderFragment RenderPopupMenu(DataNode<(string Code, string? Icon, string? Href)> item) =>
+@<e-menu-item>
+    @if(!string.IsNullOrEmpty(item.Value.Icon))
+    {
+        <i slot="prefix" class="mdi @item.Value.Icon e-icon-root"></i>
+    }
+
+    @item.Text
+
+    @if(item.Children?.Count > 0)
+    {
+        <e-menu slot="submenu">
+            @foreach (var subItem in item.Children)
+            {
+                @RenderPopupMenu(subItem)
+            }
+        </e-menu>
+    }
+</e-menu-item>
+;
+
+RenderFragment RenderListMenu(DataNode<(string Code, string? Icon, string? Href)> item) =>
+@<e-tree-menu-item expanded="@item.Expanded">
+    @if(!string.IsNullOrEmpty(item.Value.Icon))
+    {
+        <i class="mdi @item.Value.Icon mdi-icon" slot="prefix-icon"></i>
+    }
+    @item.Text
+    @if(item.Children?.Count > 0)
+    {
+        @foreach (var subItem in item.Children)
+        {
+            @RenderListMenu(subItem)
+        }
+    }
+</e-tree-menu-item>
+;
+
+}

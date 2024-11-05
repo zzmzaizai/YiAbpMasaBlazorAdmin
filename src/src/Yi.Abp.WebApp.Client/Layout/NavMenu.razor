@@ -1,41 +1,94 @@
 ﻿<MAppBar App>
-    <MAppBarNavIcon @onclick="() => _drawer = !_drawer"></MAppBarNavIcon>
+    <MAppBarNavIcon @onclick="handleOnClick"></MAppBarNavIcon>
     <MToolbarTitle>Yi.Abp.WebApp</MToolbarTitle>
     <MSpacer></MSpacer>
     <MButton Text Color="primary" Target="_blank" Href="https://docs.masastack.com/blazor/introduction/why-masa-blazor">About</MButton>
 </MAppBar>
 
-<MNavigationDrawer App @bind-Value="_drawer">
-    <MList Nav Routable>
-        <MListItem Href="/" ActiveClass="primary--text">
-            <MListItemIcon>
-                <MIcon>mdi-home</MIcon>
-            </MListItemIcon>
-            <MListItemContent>
-                <MListItemTitle>Home</MListItemTitle>
-            </MListItemContent>
-        </MListItem>
-        <MListItem Href="/counter" ActiveClass="primary--text">
-            <MListItemIcon>
-                <MIcon>mdi-plus</MIcon>
-            </MListItemIcon>
-            <MListItemContent>
-                <MListItemTitle>Counter</MListItemTitle>
-            </MListItemContent>
-        </MListItem>
-        <MListItem Href="/weather" Exact ActiveClass="primary--text">
-            <MListItemIcon>
-                <MIcon>mdi-weather-cloudy</MIcon>
-            </MListItemIcon>
-            <MListItemContent>
-                <MListItemTitle>Weather</MListItemTitle>
-            </MListItemContent>
-        </MListItem>
-    </MList>
-</MNavigationDrawer>
+<ESideNavMenu MenuWidth="320" MenuItems="@_items" Mode="@_mode" FixedActions="_actions" >
+    <TopBarImage>
+        <img src="logo.svg" style="width:100%;"/>
+    </TopBarImage>
+    <TopMenuContent>
+        <MCard Color="#952175" Dark>
+            <div class="d-flex flex-no-wrap justify-space-between">
+                <div>
+                    <MCardTitle Class="text-h5">aaa </MCardTitle>
+                    <MCardSubtitle>bbb</MCardSubtitle>
+                    <MCardActions>
+                        <MButton Class="ml-2 mt-5" Outlined Rounded Small>START RADIO</MButton>  
+                    </MCardActions>
+                </div>
+                <MAvatar Class="ma-3" Size=125 Tile>
+                    <MImage Src="halcyon.png"></MImage>
+                </MAvatar>
+            </div>
+        </MCard>
+    </TopMenuContent>
+</ESideNavMenu>
 
 @code {
+    private SideNavMenuMode _mode = SideNavMenuMode.Popup;
+    public List<(string Icon, string? Text, EventCallback Callback)> _actions = [];
 
-    private bool? _drawer;
+    protected override void OnInitialized()
+    {
+        _actions.Add(("mdi-folder", "mdi-folder", EventCallback.Factory.Create(this, handleOnClick)));
+    }
 
+    private void handleOnClick()
+    {
+        if (_mode == SideNavMenuMode.List)
+            _mode = SideNavMenuMode.Popup;
+
+        else if (_mode == SideNavMenuMode.Popup)
+            _mode = SideNavMenuMode.Mixed;
+
+        else if (_mode == SideNavMenuMode.Mixed)
+            _mode = SideNavMenuMode.List;
+    }
+
+    public static DataNode<(string Code, string? Icon, string? Href)> Icon(string icon)
+        => new(icon, (icon, icon, icon), icon);
+
+    public static DataNode<(string Code, string? Icon, string? Href)> Icon(string icon, List<DataNode<(string Code, string? Icon, string? Href)>> children)
+        => new(icon, (icon,icon, icon), icon) { Children = children };
+
+    private List<DataNode<(string Code, string? Icon, string? Href)>> _items = new()
+    {
+        Icon("mdi-movie-roll"),
+        Icon("mdi-chart-line-stacked"),
+        Icon("mdi-chart-pie"),
+        Icon("mdi-chart-scatterplot-hexbin"),
+        Icon("mdi-chart-timeline"),
+        Icon("mdi-headphones",[
+            Icon("mdi-coffee-to-go"),
+            Icon("mdi-comment-check"),
+            Icon("mdi-comment-text-multiple"),
+            Icon("mdi-content-copy"),
+            Icon("mdi-copyright",[
+                Icon("mdi-access-point"),
+                Icon("mdi-chart-line-stacked"),
+                Icon("mdi-chart-pie"),
+                Icon("mdi-chart-scatterplot-hexbin"),
+                Icon("mdi-chart-timeline",[
+                    Icon("mdi-content-copy"),
+                    Icon("mdi-copyright"),
+                    Icon("mdi-crosshairs-gps")
+                ]),
+            ]),
+            Icon("mdi-crosshairs-gps"),]
+        ),
+        Icon("mdi-clipboard-account"),
+        Icon("mdi-format-strikethrough-variant"),
+        Icon("mdi-numeric-4-box-multiple-outline",[
+            Icon("mdi-coffee-to-go"),
+            Icon("mdi-comment-check"),
+            Icon("mdi-comment-text-multiple"),
+            Icon("mdi-content-copy"),
+            Icon("mdi-copyright"),
+            Icon("mdi-crosshairs-gps"),]
+        ),
+        Icon("mdi-headphones-box"),
+    };
 }

@@ -1,11 +1,5 @@
 import { CSSResultGroup } from 'lit';
 import EElement from '../internal/EElement.js';
-export type AnimationFinishEvent = CustomEvent<Record<PropertyKey, never>>;
-declare global {
-    interface GlobalEventHandlersEventMap {
-        'animationfinish': AnimationFinishEvent;
-    }
-}
 export default class EAnimation extends EElement {
     static styles: CSSResultGroup;
     private _events;

@@ -473,9 +473,9 @@ public abstract class DataGridColumn<TItem> : ComponentBase, IDataGridColumn
 
 
 
-	public IList<SelectItem<ComparisonOperator>> GetComparisons(Func<string, string> i18nT)
+	public IList<DataNode<ComparisonOperator>> GetComparisons(Func<string, string> i18nT)
 	{
-		var comparators = new List<SelectItem<ComparisonOperator>>
+		var comparators = new List<DataNode<ComparisonOperator>>
 		{
 		   Convert(ComparisonOperator.Unset)
 		};
@@ -524,10 +524,10 @@ public abstract class DataGridColumn<TItem> : ComponentBase, IDataGridColumn
 
 		return comparators;
 
-		SelectItem<ComparisonOperator> Convert(ComparisonOperator value)
+		DataNode<ComparisonOperator> Convert(ComparisonOperator value)
 		{
 			var config = value.ReadAttribute();
-			var item = new SelectItem<ComparisonOperator>(value.ToString(), value, config.Symbol);
+			var item = new DataNode<ComparisonOperator>(value.ToString(), value, config.Symbol);
 
 			if (_caseInsensitive)
 			{
@@ -544,11 +544,11 @@ public abstract class DataGridColumn<TItem> : ComponentBase, IDataGridColumn
 
 	}
 
-	public IList<SelectItem<string?>> GetBoolOrEnumPropertyItems(Func<string, string> i18nT)
+	public IList<DataNode<string?>> GetBoolOrEnumPropertyItems(Func<string, string> i18nT)
 	{
 		if (_propertyValueType is not null && (IsEnum || IsBool))
 		{
-			var list = new List<SelectItem<string?>>();
+			var list = new List<DataNode<string?>>();
 
 			if (_propertyNullable)
 			{
@@ -573,7 +573,7 @@ public abstract class DataGridColumn<TItem> : ComponentBase, IDataGridColumn
 			return list;
 		}
 
-		return Array.Empty<SelectItem<string?>>();
+		return Array.Empty<DataNode<string?>>();
 	}
 
 

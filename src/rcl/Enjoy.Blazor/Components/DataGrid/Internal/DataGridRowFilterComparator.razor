@@ -60,7 +60,7 @@
         return Column.GetCaseInsensitive() ? symbol?.ToLowerInvariant() : symbol;
     }
 
-    private async Task HandleOnComparatorClick(SelectItem<ComparisonOperator> comparator)
+    private async Task HandleOnComparatorClick(DataNode<ComparisonOperator> comparator)
     {
         Filter.Comparison = comparator.Value;
 

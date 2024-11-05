@@ -4,14 +4,6 @@ import { customElement, property } from 'lit/decorators.js'
 import { watch } from '../internal/watch.js'
 import EElement from '../internal/EElement.js'
 
-export type AnimationFinishEvent = CustomEvent<Record<PropertyKey, never>>
-
-declare global {
-    interface GlobalEventHandlersEventMap {
-        'animationfinish': AnimationFinishEvent
-    }
-}
-
 @customElement('e-animation')
 export default class EAnimation extends EElement {
     static styles: CSSResultGroup = [css`:host{display: inline-block}`]
@@ -84,7 +76,7 @@ export default class EAnimation extends EElement {
         console.info('handleAnimationFinish')
         this.play = false
         this._hasStarted = false
-        this.emit('animationfinish')
+        this.emit('e-notify')
     }
 
     private handleAnimationCancel = () => {
